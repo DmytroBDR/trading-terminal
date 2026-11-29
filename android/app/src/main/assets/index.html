@@ -441,6 +441,16 @@ body.cooling #call,body.cooling #wl .chip{opacity:.35;filter:grayscale(1)}
 .ask-box{border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin:0 0 12px;display:grid;gap:10px}
 .ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ask>div{flex-basis:100%}.ask input{flex:1 1 240px;min-width:0}
 .pdf-pick{display:inline-flex;gap:6px;align-items:center}
+/* v3.0 */
+.rec{border-color:var(--accent)}.rec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rec-v{font-size:20px;font-weight:700;margin:6px 0 4px;line-height:1.25}.rec ul{margin:4px 0 8px;padding-left:18px;display:grid;gap:4px;font-size:13.5px}
+.scen{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.scen summary{cursor:pointer;color:var(--accent);font-weight:600}.scen td{text-align:left;padding:4px 6px}
+.plans{margin:10px 0}.plan-form{display:grid;gap:10px}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.sim{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;display:grid;gap:4px;min-width:0}.sim img{max-width:100%}
+.cx-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.cx{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.cx.hot{color:var(--warn);border-color:var(--warn)}
+.goal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.goal-rows{display:grid;gap:8px;margin-top:8px}
+.mic{margin-left:4px}.mic.on{color:var(--down);border-color:var(--down)}
+.up-btn{color:var(--up);border-color:var(--up)}.down-btn{color:var(--down);border-color:var(--down)}
 </style>
 
 <div class="owner" aria-label="Власник">© Власність Дмитра Богатька</div>
@@ -3207,7 +3217,7 @@ function tourSteps(){return[
   {sel:'#wl',t:'Мої монети',x:'Ваш список монет із сигналами. Під кожною — ризик: наскільки її хитає і чи легко нею торгувати. Клацніть картку, щоб відкрити графік.'},
   {sel:'#mpBtn',t:'Ранковий план',x:'Одна кнопка вранці: настрій ринку, події дня, найсильніші монети, ваші ліміти й нагадування з журналу. Можна надсилати в Telegram щоранку.'},
   {sel:'#sigPanel',t:'Статистика сигналів',x:'Термінал запам’ятовує кожен сигнал і через добу перевіряє, чи він спрацював. Тут же вмикаються розумні фільтри.'},
-  {sel:'#jrPanel, #jrForm',t:'Журнал угод',x:'Записуйте угоди — термінал порахує результат і підкаже, де ви помиляєтесь. Звідси ж — вивантаження в Excel з графіками.'},
+  {sel:'#journalPanel, #jrForm',t:'Журнал угод',x:'Записуйте угоди — термінал порахує результат і підкаже, де ви помиляєтесь. Звідси ж — вивантаження в Excel з графіками.'},
   {sel:'#tourBtn',t:'Готово',x:'Екскурсію можна повторити будь-коли цією кнопкою. Пам’ятайте: сигнал — це підказка, а рішення і ризик завжди ваші. Вдалої торгівлі!'}]}
 function tourVis(el){if(!el)return false;const d=el.closest('details:not([open])');if(d&&!el.closest('summary'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0}
 function tourStart(){ttModalClose();TOUR.steps=tourSteps().filter(s=>{const el=document.querySelector(s.sel);return tourVis(el)});if(!TOUR.steps.length)return;TOUR.on=true;TOUR.i=0;
@@ -3465,7 +3475,7 @@ async function initPos(){if(TT){const s=$('#posSave');if(s&&!$('#posName')){cons
 async function phoneUpdCheck(){if(TT||!window.__NATIVE_APP__||!/Android/i.test(navigator.userAgent))return;try{const r=await fetch('https://raw.githubusercontent.com/DmytroBDR/trading-terminal/main/update.json?t='+Date.now());const u=await r.json();
   const cur=APP_VER;const nw=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
   if(u&&u.version&&nw(u.version,cur)){const bn=$('#updBanner');if(bn){bn.hidden=false;bn.innerHTML=`Доступна версія ${esc(u.version)} для телефона. <a class="btn primary" href="https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal.apk" target="_blank" rel="noopener">Завантажити оновлення</a>`}}}catch(e){}}
-var APP_VER='2.9';
+var APP_VER='3.0';
 
 /* ================= ЗАПУСК ================= */
 function initV28(){
@@ -3699,7 +3709,7 @@ function widgetPush(){if(!window.AndroidWidget||!AndroidWidget.save)return;try{c
   const go=sel=>{const el=document.querySelector(sel);if(!el)return;const d=el.closest('details');if(d)d.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})};
   if(/ранков|план на день/.test(s)){mpOpen();return'ранковий план'}if(/вечірн|підсумок/.test(s)){const ok=tgSend(eveText(),true);return ok===false?'Telegram не налаштовано':'підсумок надіслано'}
   if(/екскурс|довідк|допомог/.test(s)){tourStart();return'екскурсія'}if(/статистик/.test(s)){go('#sigPanel');return'статистика сигналів'}
-  if(/позиці/.test(s)){go('#posPanel');return'позиції'}if(/журнал/.test(s)){go('#jrPanel');return'журнал'}if(/календар|поді/.test(s)){go('#evPanel');return'календар подій'}
+  if(/позиці/.test(s)){go('#posPanel');return'позиції'}if(/журнал/.test(s)){go('#journalPanel');return'журнал'}if(/календар|поді/.test(s)){go('#evPanel');return'календар подій'}
   if(/світл/.test(s)){themeSet('light');return'світла тема'}if(/темн|нічн/.test(s)){themeSet(/нічн/.test(s)?'dim':'green');return'темна тема'}
   if(/звіт|pdf|пдф/.test(s)){pdfMonth(/минул/.test(s)?1:0);return'PDF-звіт'}if(/excel|ексел/.test(s)){jrExcel();return'Excel'}
   if(/ліквідац/.test(s)){IND.lz=!IND.lz;try{localStorage.setItem('tt-ind',JSON.stringify(IND))}catch(e){}renderIndBtns();draw();return'зони ліквідацій '+(IND.lz?'увімкнено':'вимкнено')}
@@ -3728,6 +3738,235 @@ function initV29(){try{initTheme()}catch(e){console.error(e)}try{initPdf()}catch
   if(TT){setTimeout(()=>{if(AJ.on&&POS.keys&&POS.keys.set)posImport(true)},40000);setInterval(()=>{if(AJ.on&&POS.keys&&POS.keys.set)posImport(true)},3600000);const pi=$('#posImp');if(pi&&!$('#ajOn')){const l=document.createElement('label');l.className='chk';l.innerHTML='<input type="checkbox" id="ajOn"> Записувати закриті угоди в журнал автоматично (щогодини)';pi.parentNode.after(l);$('#ajOn').checked=AJ.on;$('#ajOn').onchange=e=>{AJ.on=e.target.checked;lsSet('tt-autojr',AJ)}}}
   if(window.AndroidWidget){setTimeout(widgetPush,15000);setInterval(widgetPush,5*60000)}}
 initV29();
+
+/* ================= v3.0 · ЩО РОБИТИ ЗАРАЗ (праворуч біля графіка) ================= */
+function rcPx(){const C=state.candles;return C&&C.length?C[C.length-1].c:null}
+function myPos(){try{if(!POS||!POS.list)return null;return POS.list.find(p=>p.symbol===state.sym&&+p.size>0)||null}catch(e){return null}}
+function recBlockers(dir){const B=[];try{const c=coolState();if(c)B.push(`охолодження після ${c.st} мінусів (ще ${Math.ceil((c.until-Date.now())/60000)} хв)`)}catch(e){}
+  try{const b=riskBlocked();if(b)B.push('ліміт ризику: '+b.why)}catch(e){}
+  try{const m=macroNear();if(m)B.push(`${m.k==='fomc'?'рішення ФРС':'інфляція США'} о ${new Date(m.t).toLocaleTimeString('uk-UA',{...TZO(),hour:'2-digit',minute:'2-digit'})}`)}catch(e){}
+  if(dir){try{const f=sfCheck(state.sym,dir,state.call&&state.call.htf);if(SF.on&&!f.ok)f.why.forEach(w=>{if(!/FOMC|CPI/.test(w))B.push(w)})}catch(e){}
+    try{const s=state.scan[state.sym]||{};if(s.fund!=null&&Math.abs(s.fund)>=0.0005&&Math.sign(s.fund)===dir)B.push(`фандинг ${pct(s.fund,3)} — натовп уже ${dir>0?'в лонгах':'в шортах'}, ризик розвороту`)}catch(e){}
+    try{const s=state.scan[state.sym]||{};if(s.to!=null&&s.to<1e6)B.push('дуже низька ліквідність')}catch(e){}}
+  return B}
+function recNow(){const c=state.call,px=rcPx();if(!c||!px)return null;const run=c.run||{},a=c.atr||px*0.01,R={lines:[],lv:null};
+  const P=myPos();
+  if(P){const d=P.side==='Buy'?1:-1,en=+P.avgPrice,sl=+P.stopLoss,risk=sl?Math.abs(en-sl):2*a,prog=d*(px-en)/risk,nm=d>0?'лонг':'шорт';
+    R.lv={entry:en,stop:sl||en-d*2*a,tgt:+P.takeProfit||en+d*4*a};
+    if(c.dir===-d){R.v='exit';R.t=`Модель перевернулась проти вашого ${nm}у`;R.lines.push(`Сигнал зараз — ${c.dir>0?'Лонг':'Шорт'}. Розгляньте вихід або щонайменше стоп у беззбиток (${fp(en)}).`)}
+    else if(!sl){R.v='protect';R.t='Поставте стоп-лос';R.lines.push(`Позиція без стопу. За планом моделі стоп ≈ ${fp(en-d*2*a)} (${pct((en-d*2*a)/px-1,2)} від ціни).`)}
+    else if(prog>=2){R.v='take';R.t='Ціль досягнуто — зафіксуйте прибуток';R.lines.push(`Пройдено ${fmt(prog,1)}R. Зафіксуйте частину (напр. половину), решту ведіть зі стопом не гірше ${fp(en+d*risk)}.`)}
+    else if(prog>=1&&d*(sl-en)<0){R.v='protect';R.t='Перенесіть стоп у беззбиток';R.lines.push(`Ціна пройшла ${fmt(prog,1)}R. Стоп на ${fp(en)} — і угода вже не може стати збитковою.`)}
+    else if(prog<=-0.8){R.v='careful';R.t='Ціна біля стопу';R.lines.push(`До стопу лишилось ${fmt(Math.abs(d*(px-sl)/px)*100,2)}%. Не відсувайте стоп — це головна причина великих збитків.`)}
+    else{R.v='hold';R.t=`Тримати ${nm}`;R.lines.push(`План працює (${prog>=0?'+':''}${fmt(prog,1)}R). Стоп ${fp(sl)}, ціль ${fp(R.lv.tgt)}.`)}
+    R.lines.push(`Вийти раніше, якщо модель покаже ${d>0?'Шорт':'Лонг'} або свічка закриється ${d>0?'нижче':'вище'} ${fp(sl||en-d*2*a)}.`);return R}
+  const B=recBlockers(c.dir||run.cur||0);
+  if(run.cur){const d=run.cur,prog=d*(px-run.entry)/(run.risk||2*a),bars=state.candles.length-1-run.ei;R.lv={entry:run.entry,stop:run.stop,tgt:run.tgt};
+    if(B.length){R.v='skip';R.t='Краще не заходити зараз';R.lines.push('Причини: '+B.join('; ')+'.');R.lines.push(`Якщо все ж заходити — тільки зі стопом ${fp(run.stop)} і меншим розміром.`)}
+    else if(prog>=0.5){R.v='late';R.t='Вхід запізнився — не доганяйте';R.lines.push(`Ціна вже пройшла ${fmt(Math.min(100,prog/2*100),0)}% шляху до цілі. Чекайте відкат до ${fp(run.entry+d*0.25*(run.risk||2*a))} або новий сигнал.`)}
+    else if(prog<=-0.5){R.v='careful';R.t='Сигнал під тиском';R.lines.push(`Ціна пішла проти входу моделі на ${fmt(Math.abs(prog),1)}R. Нових входів не робіть; хто в угоді — тримає стоп ${fp(run.stop)}.`)}
+    else{R.v='enter';R.t=`Можна заходити в ${d>0?'лонг':'шорт'}`;R.lines.push(`Сигнал ${bars<=1?'свіжий':bars+' св. тому'}, ціна близько до входу (${fp(run.entry)}). Стоп ${fp(run.stop)} (${pct(run.stop/px-1,2)}), ціль ${fp(run.tgt)} (${pct(run.tgt/px-1,2)}), R:R ≈ 1:${fmt(Math.abs(run.tgt-px)/Math.max(1e-12,Math.abs(px-run.stop)),1)}.`)}
+    if(run.stop===run.entry)R.lines.push('Стоп моделі вже в беззбитку — угода захищена.');
+    R.lines.push(`Вихід: стоп ${fp(run.stop)} або ціль ${fp(run.tgt)}; раніше — якщо сила сигналу впаде нижче ${d>0?'−':'+'}10% (зараз ${fmt((c.score||0)*100,0)}%).`);return R}
+  R.v=B.length?'skip':'wait';R.t=B.length?'Не заходити зараз':'Чекати — входу немає';
+  if(B.length)R.lines.push('Причини: '+B.join('; ')+'.');
+  const up=c.upT,dn=c.dnT;if(up||dn){R.lines.push(`Зайти в лонг — якщо свічка закриється вище ${fp(up)} (${pct(up/px-1,2)})${dn&&state.side!=='long'?`; у шорт — якщо нижче ${fp(dn)} (${pct(dn/px-1,2)})`:''}.`);R.lv={up,dn}}
+  R.lines.push(`Сила сигналу ${fmt(Math.abs(c.score||0)*100,0)}% ${(c.score||0)>=0?'на лонг':'на шорт'}, для входу потрібно ${fmt(ENTRY*100,0)}%.`);
+  try{const z=LZ.cache&&LZ.cache.near;if(z)R.lines.push(`Магніт для ціни: зона ліквідацій ${z.side>0?'шортів':'лонгів'} ≈ ${fp(z.p)} (${pct(z.p/px-1,1)}).`)}catch(e){}
+  return R}
+var REC_V={enter:['✅','up'],late:['⏳','warn'],skip:['⛔','down'],wait:['⏸','muted'],careful:['⚠','warn'],hold:['👍','up'],protect:['🛡','warn'],take:['💰','up'],exit:['🚪','down']};
+function renderRec(){const box=$('#recBox');if(!box)return;const R=recNow();if(!R){box.hidden=true;return}box.hidden=false;const[ic,col]=REC_V[R.v]||['•','ink'];
+  box.innerHTML=`<div class="rec-head"><span class="lbl">Що робити зараз · ${esc(coinName(state.sym))} · ${esc((IVS.find(v=>v.k===state.iv)||{}).l||state.iv)}</span><span class="hlp" data-help="Що робити зараз" role="button" tabindex="0">?</span></div>
+   <div class="rec-v" style="color:var(--${col})">${ic} ${esc(R.t)}</div><ul>${R.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${scenHtml(R)}
+   <div class="add"><button class="btn" type="button" id="planBtn">📋 План угоди</button><button class="btn" type="button" id="simBtn">🔎 Схожі ситуації</button></div>
+   <p class="note">Механічні правила моделі, не інвестиційна порада. Рішення і ризик — ваші.</p>`;
+  $('#planBtn').onclick=()=>planOpen(R);$('#simBtn').onclick=simOpen}
+HELP['Що робити зараз']='Підсумок усіх перевірок простими словами: чи можна заходити, чи вхід уже запізнився, чи краще не заходити (новини, ліміти, охолодження, фільтри, фандинг), а якщо у вас є позиція на Bybit — коли перенести стоп, зафіксувати прибуток чи вийти. Нижче — сценарії: що буде з капіталом і лімітами при стопі, цілі й різкому русі на 5%.';
+
+/* ================= 1. СЦЕНАРІЇ «ЩО БУДЕ, ЯКЩО» ================= */
+function scenHtml(R){const lv=R.lv,px=rcPx();if(!lv||!(lv.entry>0&&lv.stop>0)||!px)return'';const cap=+($('#rCap')||{}).value||10000,rp=+($('#rPct')||{}).value||1,lev=Math.max(1,+($('#rLev')||{}).value||1);
+  const P=myPos();let qty,en=lv.entry,d=lv.tgt>en?1:-1;if(P){qty=+P.size;d=P.side==='Buy'?1:-1}else qty=cap*rp/100/Math.max(1e-12,Math.abs(en-lv.stop));
+  const not=qty*px,pl=v=>qty*d*(v-en),sl=pl(lv.stop),tp=pl(lv.tgt),m5=qty*px*0.05,liqD=1/lev*0.95;let rs=null;try{rs=riskStats()}catch(e){}
+  const day=v=>{if(!rs||!RISK.day)return'';const after=rs.dp+v,lim=-RISK.day/100*rs.cap;return after<=lim?' <b class="neg">→ денний ліміт перевищено</b>':` · до денного ліміту лишиться ${usd(after-lim)}`};
+  let streak=0;try{const T=JR.map(t=>jrPnl(t)).filter(v=>v!=null);for(let i=T.length-1;i>=0&&T[i]<0;i--)streak++}catch(e){}
+  const row=(t,v,extra='')=>`<tr><td>${t}</td><td class="${v>=0?'pos':'neg'}">${v>=0?'+':''}${fmt(v,2)} $</td><td>${fmt(v/cap*100,2)}%${extra}</td></tr>`;
+  return`<details class="scen" ${SCENOPEN?'open':''}><summary>Сценарії «що буде, якщо» · ${P?'ваша позиція':`розмір ${fmt(qty,qty<1?4:2)} ≈ ${usd(not)}, ризик ${fmt(rp,1)}%`}</summary><div class="tbl"><table>
+   ${row('Спрацює стоп '+fp(lv.stop),sl,day(sl)+(streak+1>=COOL.n&&COOL.on?` · <b class="warn">${streak+1}-й мінус поспіль → охолодження</b>`:''))}${row('Дійде до цілі '+fp(lv.tgt),tp,day(tp))}
+   ${row('Ринок різко −5%',-d*m5,lev>1&&d>0&&liqD<=0.05?' · <b class="neg">з плечем ×'+lev+' — ліквідація!</b>':day(-d*m5))}${row('Ринок різко +5%',d*m5,lev>1&&d<0&&liqD<=0.05?' · <b class="neg">з плечем ×'+lev+' — ліквідація!</b>':day(d*m5))}</table></div>
+   <p class="note">Капітал ${usd(cap)} і ризик беруться з блоку «Розмір позиції та стоп». Різкий рух може пройти повз стоп (прослизання).</p></details>`}
+var SCENOPEN=lsGet('tt-scen',true);document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('scen')){SCENOPEN=e.target.open;lsSet('tt-scen',SCENOPEN)}},true);
+
+/* ================= 2. ПЛАН УГОДИ ПЕРЕД ВХОДОМ ================= */
+var PLANS=lsGet('tt-plans',[]);function planSave(){if(PLANS.length>500)PLANS=PLANS.slice(-500);lsSet('tt-plans',PLANS)}
+function planOpen(R){const c=state.call||{},run=c.run||{},lv=(R&&R.lv)||{},px=rcPx()||0,d=run.cur||c.dir||1;
+  const at=c.atr||px*0.01,has=lv.entry>0&&lv.stop>0&&lv.tgt>0,en=has?lv.entry:px,st=has?lv.stop:px-d*2*at,tg=has?lv.tgt:px+d*4*at;
+  ttModal('План угоди',`<form id="planForm" class="plan-form" autocomplete="off"><div class="sc-ctl">
+    <label class="ctl"><span class="lbl">Монета</span><input class="tinput" name="sym" value="${esc(coinName(state.sym))}" readonly style="width:130px"></label>
+    <label class="ctl"><span class="lbl">Напрям</span><select name="pdir"><option value="1"${d>0?' selected':''}>Лонг</option><option value="-1"${d<0?' selected':''}>Шорт</option></select></label>
+    <label class="ctl"><span class="lbl">Вхід *</span><input class="tinput" name="en" type="number" step="any" required value="${+en.toPrecision(8)}" style="width:130px"></label>
+    <label class="ctl"><span class="lbl">Стоп *</span><input class="tinput" name="st" type="number" step="any" required value="${+st.toPrecision(8)}" style="width:130px"></label>
+    <label class="ctl"><span class="lbl">Ціль *</span><input class="tinput" name="tg" type="number" step="any" required value="${+tg.toPrecision(8)}" style="width:130px"></label></div>
+    <label class="ctl" style="display:grid"><span class="lbl">Причина входу * (що саме бачите)</span><input class="tinput" name="why" required minlength="5" maxlength="300" placeholder="Напр.: пробій рівня 105 з обсягом, 4год підтверджує, сигнал 66%"></label>
+    <label class="ctl"><span class="lbl">Впевненість</span><select name="conf"><option value="3">Висока</option><option value="2" selected>Середня</option><option value="1">Низька</option></select></label>
+    <div class="readout" id="planCalc"></div>
+    <div class="add"><button class="btn primary" type="submit">Зберегти план</button><span class="readout">Після закриття угоди термінал порівняє план із тим, що було насправді.</span></div></form>${plansHtml(6)}`,{onOpen(){
+    const f=$('#planForm'),calc=()=>{const dd=+f.pdir.value,e=+f.en.value,s=+f.st.value,t=+f.tg.value;const ok=e>0&&s>0&&t>0&&dd*(e-s)>0&&dd*(t-e)>0;$('#planCalc').innerHTML=ok?`Ризик ${pct(Math.abs(s/e-1),2).replace('+','')} · потенціал ${pct(Math.abs(t/e-1),2).replace('+','')} · R:R 1:${fmt(Math.abs(t-e)/Math.abs(e-s),2)}${Math.abs(t-e)/Math.abs(e-s)<1.5?' <b class="warn">— менше 1,5, угода невигідна</b>':''}`:'<b class="neg">Стоп має бути з протилежного від цілі боку входу.</b>';return ok};
+    f.addEventListener('input',calc);calc();try{micAttach()}catch(e){}
+    f.onsubmit=e=>{e.preventDefault();if(!calc())return;PLANS.push({id:Date.now().toString(36),t:Date.now(),sym:state.sym,dir:+f.pdir.value,en:+f.en.value,st:+f.st.value,tg:+f.tg.value,why:f.why.value.trim(),conf:+f.conf.value,iv:state.iv});planSave();ttModalClose();renderPlans();notify('План угоди збережено. Дотримуйтесь його — і порівняємо після закриття.','info','none')}}})}
+function baseSym(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/USDT$/,'')}
+function planLink(){let ch=false;const used=new Set(PLANS.map(p=>p.tid).filter(Boolean));PLANS.forEach(p=>{if(p.tid)return;const t=JR.filter(x=>!used.has(x.id)&&baseSym(x.sym)===baseSym(p.sym)&&x.dir===p.dir&&x.t>=p.t-3600000&&x.t<=p.t+3*86400000&&jrPnl(x)!=null).sort((a,b)=>a.t-b.t)[0];if(t){p.tid=t.id;used.add(t.id);ch=true}});if(ch)planSave()}
+function planCmp(p){const t=JR.find(x=>x.id===p.tid);if(!t)return null;const risk=Math.abs(p.en-p.st),en=+t.entry||p.en,ex=+t.exit;const slip=p.dir*(en-p.en)/risk,r=ex?p.dir*(ex-en)/risk:null,plannedR=Math.abs(p.tg-p.en)/risk;
+  const notes=[];if(Math.abs(slip)>0.25)notes.push(slip>0?`увійшли гірше за план на ${fmt(slip,1)}R`:`увійшли краще за план на ${fmt(-slip,1)}R`);
+  if(r!=null){if(r<-1.15)notes.push(`збиток ${fmt(-r,1)}R — більший за стоп: стоп пересували або не поставили`);else if(r<=-0.85)notes.push('вийшли по стопу — за планом ✓');else if(r>=plannedR*0.85)notes.push('дійшли до цілі — за планом ✓');else if(r>0)notes.push(`вийшли раніше цілі: взяли ${fmt(r,1)}R із ${fmt(plannedR,1)}R`);else notes.push(`закрили в невеликому мінусі ${fmt(r,1)}R до стопу`)}
+  const kept=r!=null&&(r<=-0.85&&r>=-1.15||r>=plannedR*0.85)&&Math.abs(slip)<=0.25;return{t,r,plannedR,slip,notes,kept}}
+function plansHtml(n=20){planLink();const L=PLANS.slice(-n).reverse();if(!L.length)return'';
+  return`<div class="plans"><span class="lbl">Плани угод: план проти факту</span><div class="tbl"><table><tr><th style="text-align:left">Коли</th><th style="text-align:left">Монета</th><th>Вхід / стоп / ціль</th><th style="text-align:left">Причина</th><th style="text-align:left">Як вийшло</th></tr>${L.map(p=>{const c=planCmp(p);
+    return`<tr><td style="text-align:left">${new Date(p.t).toLocaleString('uk-UA',{...TZO(),day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td style="text-align:left">${esc(coinName(p.sym))} <span class="sc-badge ${p.dir>0?'pos':'neg'}">${p.dir>0?'лонг':'шорт'}</span></td><td>${fp(p.en)} / ${fp(p.st)} / ${fp(p.tg)}</td><td style="text-align:left">${esc(p.why)}</td>
+    <td style="text-align:left">${c?`<b class="${c.kept?'pos':'warn'}">${c.kept?'✓ план дотримано':'✕ відхилились'}</b> · ${c.r!=null?`<span class="${c.r>=0?'pos':'neg'}">${c.r>=0?'+':''}${fmt(c.r,1)}R</span> · `:''}${esc(c.notes.join('; '))}`:Date.now()-p.t>3*86400000?'<small>угоди не знайдено</small>':'<small>чекаю угоду в журналі</small>'}</td></tr>`}).join('')}</table></div>
+    ${(()=>{const C=PLANS.map(planCmp).filter(Boolean);if(C.length<3)return'';const k=C.filter(x=>x.kept).length;const kr=C.filter(x=>x.kept&&x.r!=null),nr=C.filter(x=>!x.kept&&x.r!=null),av=a=>a.length?a.reduce((s,x)=>s+x.r,0)/a.length:null;
+      return`<p class="readout">План дотримано в ${k} з ${C.length} угод.${kr.length&&nr.length?` Коли дотримуєтесь — у середньому ${fmt(av(kr),2)}R, коли ні — ${fmt(av(nr),2)}R.`:''}</p>`})()}</div>`}
+function renderPlans(){const jr=$('#journalPanel');if(!jr)return;let b=$('#plansBox');if(!b){b=document.createElement('div');b.id='plansBox';const st=$('#jrStats');(st||jr.lastElementChild).before(b)}b.innerHTML=plansHtml(15)}
+
+/* ================= 3. СХОЖІ СИТУАЦІЇ В ІСТОРІЇ ================= */
+function simFind(C,W=24,H=12,K=5){if(!C||C.length<W+H+60)return null;const lr=[];for(let i=1;i<C.length;i++)lr.push(Math.log(C[i].c/C[i-1].c));
+  const vec=end=>{const s=lr.slice(end-W,end),m=s.reduce((a,b)=>a+b,0)/W,sd=Math.sqrt(s.reduce((a,b)=>a+(b-m)**2,0)/W)||1e-9;let c=0;const path=s.map(v=>(c+=(v)/sd));return path};
+  const N=lr.length,q=vec(N),cand=[];for(let e=W;e<=N-H-1;e++){if(e>N-W-H)break;const v=vec(e);let d=0;for(let k=0;k<W;k++)d+=(v[k]-q[k])**2;cand.push({e,d})}
+  cand.sort((a,b)=>a.d-b.d);const pick=[];for(const c of cand){if(pick.every(p=>Math.abs(p.e-c.e)>W))pick.push(c);if(pick.length>=K)break}
+  const pr=(a,b)=>{const n=a.length,ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y)=>x+y,0)/n;let sab=0,saa=0,sbb=0;for(let k=0;k<n;k++){sab+=(a[k]-ma)*(b[k]-mb);saa+=(a[k]-ma)**2;sbb+=(b[k]-mb)**2}return sab/Math.sqrt(saa*sbb||1e-18)};return pick.map(p=>{const i0=p.e,base=C[i0].c;p.r=pr(vec(p.e),q);let up=0,dn=0;for(let k=1;k<=H;k++){const k2=C[i0+k];up=Math.max(up,k2.h/base-1);dn=Math.min(dn,k2.l/base-1)}return{i:i0,t:C[i0].t,ret:C[i0+H].c/base-1,up,dn,sim:Math.max(0,p.r*100),C:C.slice(i0-W,i0+H+1)}})}
+function simSpark(m,W=24){const w=220,h=60,cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;cv.style.width=w+'px';cv.style.height=h+'px';const x=cv.getContext('2d');x.scale(2,2);const cs=getComputedStyle(document.documentElement),col=k=>cs.getPropertyValue('--'+k).trim();
+  const P=m.C.map(k=>k.c),lo=Math.min(...P),hi=Math.max(...P),X=i=>4+i*(w-8)/(P.length-1),Y=v=>h-4-(v-lo)/(hi-lo||1)*(h-8);x.lineWidth=1.6;x.strokeStyle=col('muted');x.beginPath();P.slice(0,W+1).forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  x.strokeStyle=col(m.ret>=0?'up':'down');x.lineWidth=2.2;x.beginPath();P.slice(W).forEach((v,i)=>i?x.lineTo(X(W+i),Y(v)):x.moveTo(X(W+i),Y(v)));x.stroke();x.strokeStyle=col('line');x.setLineDash([3,3]);x.beginPath();x.moveTo(X(W),2);x.lineTo(X(W),h-2);x.stroke();return cv.toDataURL()}
+async function simOpen(){const ov=ttModal('Схожі ситуації в історії','<div id="simOut" class="readout">Шукаю…</div>');let C=state.candles;
+  const draw=(C,src)=>{const H=12,R=simFind(C,24,H);const box=$('#simOut');if(!box)return;if(!R||!R.length){box.innerHTML='Замало даних для пошуку.';return}
+    const ups=R.filter(m=>m.ret>0).length,avg=R.reduce((a,m)=>a+m.ret,0)/R.length,tl=(IVS.find(v=>v.k===state.iv)||{}).l;
+    box.innerHTML=`<p class="mp-big ${ups*2>R.length?'pos':ups*2<R.length?'neg':''}">У ${ups} з ${R.length} схожих випадків ціна за ${H} свічок (${esc(tl)}) ${ups*2>R.length?'частіше росла':ups*2<R.length?'частіше падала':'росла і падала порівну'}, у середньому ${pct(avg,2)}.</p>
+     <p class="readout">Пошук за формою останніх 24 свічок ${esc(coinName(state.sym))} · ${src}. Сіре — як було до, кольорове — що було далі. Минуле не гарантує повторення.</p>
+     <div class="sim-grid">${R.map(m=>`<div class="sim"><img alt="" src="${simSpark(m)}"><div><b>${new Date(m.t).toLocaleString('uk-UA',{...TZO(),day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</b> · схожість ${fmt(m.sim,0)}%</div><div>Далі: <b class="${m.ret>=0?'pos':'neg'}">${pct(m.ret,2)}</b> · макс. <span class="pos">${pct(m.up,1)}</span> / <span class="neg">${pct(m.dn,1)}</span></div></div>`).join('')}</div>
+     ${src.includes('3')?'':'<div class="add"><button class="btn" type="button" id="simDeep">Шукати глибше — 3 місяці історії</button></div>'}`;
+    const b=$('#simDeep');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Завантажую історію…';try{const H2=await histCandles(curSym(),state.iv,3);draw(H2,'3 місяці')}catch(e){b.textContent='Не вдалося завантажити'}}};
+  draw(C,`${C.length} свічок на графіку`)}
+
+/* ================= 4. КОРЕЛЯЦІЯ З BTC ================= */
+var BTCC={c:{},at:0};
+{const _fc=fetchCandles;fetchCandles=async function(sym,ivk,...r){const C=await _fc(sym,ivk,...r);try{if(sym&&sym.id&&C&&C.length>40)BTCC.c[sym.id+'|'+ivk]={t:Date.now(),d:C.slice(-90).map(k=>[k.t,k.c])}}catch(e){}return C}}
+function btcCorr(id){if(id==='BTCUSDT'||String(id).includes(':'))return null;const a=BTCC.c[id+'|'+state.iv],b=BTCC.c['BTCUSDT|'+state.iv];
+  if(!b||Date.now()-b.t>15*60000){if(Date.now()-BTCC.at>60000){BTCC.at=Date.now();fetchCandles(symFor('BTCUSDT'),state.iv,true,true).then(()=>{try{renderWatch()}catch(_){}}).catch(()=>{})}if(!b)return null}if(!a)return null;
+  const m=new Map(b.d.map(([t,c])=>[t,c]));const x=[],y=[];let pa=null,pb=null;for(const[t,c]of a.d){const cb=m.get(t);if(cb==null){pa=null;continue}if(pa!=null){x.push(Math.log(c/pa));y.push(Math.log(cb/pb))}pa=c;pb=cb}
+  if(x.length<30)return null;const n=x.length,mx=x.reduce((s,v)=>s+v,0)/n,my=y.reduce((s,v)=>s+v,0)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;syy+=(y[i]-my)**2}
+  const r=sxy/Math.sqrt(sxx*syy||1e-18),beta=sxy/(syy||1e-18);return{r,beta,n}}
+function corrWord(r){return r>=0.8?'сильно за BTC':r>=0.5?'помірно за BTC':r>=0.2?'слабко за BTC':r>-0.2?'незалежно від BTC':'проти BTC'}
+
+/* ================= 5. ФАНДИНГ І ПЕРЕКОСИ ================= */
+{const _lf=liqFrom;liqFrom=function(sc,t){_lf(sc,t);try{if(t.fundingRate!=null&&t.fundingRate!=='')sc.fund=+t.fundingRate}catch(e){}}}
+var FX=Object.assign({on:true,fund:0.05,ls:75,sent:{},ratio:{}},lsGet('tt-fx',{}));
+function fxSave(){lsSet('tt-fx',{on:FX.on,fund:FX.fund,ls:FX.ls,sent:FX.sent})}
+async function fxTick(){if(!FX.on)return;const now=Date.now(),lim=FX.fund/100;const once=(k,msg)=>{if(now-(FX.sent[k]||0)<6*3600000)return;FX.sent[k]=now;fxSave();notify(msg,'info','scan')};
+  const cand=watchKeys().filter(k=>!String(k).includes(':')).map(k=>[k,state.scan[k]||{}]);
+  cand.forEach(([k,s])=>{if(s.fund!=null&&Math.abs(s.fund)>=lim)once('f'+k+(s.fund>0?'+':'-'),`⚡ ${coinName(k)}: екстремальний фандинг ${pct(s.fund,3)} — ${s.fund>0?'натовп масово в лонгах, можливий розворот униз':'натовп масово в шортах, можливий розворот угору (шорт-сквіз)'}.`)});
+  const chk=[state.sym,...cand.filter(([k,s])=>s.fund!=null&&Math.abs(s.fund)>=lim*0.6).map(([k])=>k)].filter((v,i,a)=>a.indexOf(v)===i).slice(0,15);
+  for(const k of chk){const o=FX.ratio[k];if(o&&now-o.t<20*60000)continue;try{const r=await bbJson(`/v5/market/account-ratio?category=linear&symbol=${encodeURIComponent(k)}&period=1h&limit=1`);const z=(r.list||[])[0];if(!z)continue;const b=+z.buyRatio;FX.ratio[k]={b,t:now};
+      if(b*100>=FX.ls)once('l'+k,`⚡ ${coinName(k)}: ${fmt(b*100,0)}% акаунтів у лонгах — сильний перекос, часто буває перед падінням.`);else if(b*100<=100-FX.ls)once('s'+k,`⚡ ${coinName(k)}: ${fmt((1-b)*100,0)}% акаунтів у шортах — сильний перекос, часто буває перед ростом.`)}catch(e){}}}
+function fxChip(id){const s=state.scan[id]||{},o=FX.ratio[id],lim=FX.fund/100;const bits=[];if(s.fund!=null&&Math.abs(s.fund)>=lim*0.6)bits.push(`<span class="cx ${Math.abs(s.fund)>=lim?'hot':''}" title="Фандинг за період: ${pct(s.fund,4)}">⚡ фандинг ${pct(s.fund,3)}</span>`);
+  if(o&&(o.b*100>=FX.ls-5||o.b*100<=105-FX.ls))bits.push(`<span class="cx ${o.b*100>=FX.ls||o.b*100<=100-FX.ls?'hot':''}" title="Частка акаунтів Bybit у лонгах">Л/Ш ${fmt(o.b*100,0)}/${fmt(100-o.b*100,0)}</span>`);return bits.join('')}
+{const _rh=riskHtml;riskHtml=function(id,s){let h=_rh(id,s);try{const c=btcCorr(id),f=fxChip(id);if(c||f)h+=`<div class="cx-row">${c?`<span class="cx" title="Кореляція змін ціни з BTC за ${c.n} свічок: ${fmt(c.r,2)}; бета ${fmt(c.beta,2)} (на 1% руху BTC монета в середньому рухається на ${fmt(c.beta,1)}%)">₿ ${fmt(c.r,2)} · ${corrWord(c.r)}</span>`:''}${f}</div>`}catch(e){}return h}}
+
+/* ================= 6. ТРЕНУВАННЯ «ВГАДАЙ РУХ» ================= */
+var TRN=Object.assign({n:0,w:0,sum:0,best:0,hist:[]},lsGet('tt-train',{}));
+function trnSave(){TRN.hist=TRN.hist.slice(-200);lsSet('tt-train',TRN)}
+function trnDraw(cv,C,cut,shown){const x=cv.getContext('2d'),w=cv.width,h=cv.height,cs=getComputedStyle(document.documentElement),col=k=>cs.getPropertyValue('--'+k).trim();x.clearRect(0,0,w,h);
+  const S=C.slice(cut-80,cut+shown),lo=Math.min(...S.map(k=>k.l)),hi=Math.max(...S.map(k=>k.h)),n=100,cw=(w-60)/n,Y=v=>10+(hi-v)/(hi-lo||1)*(h-30);
+  x.fillStyle=col('bg');x.fillRect(0,0,w,h);S.forEach((k,i)=>{const X=10+i*cw+cw/2,fut=i>=80;x.globalAlpha=fut?1:0.9;const c=col(k.c>=k.o?'up':'down');x.strokeStyle=c;x.fillStyle=c;x.beginPath();x.moveTo(X,Y(k.h));x.lineTo(X,Y(k.l));x.stroke();x.fillRect(X-cw*0.32,Math.min(Y(k.o),Y(k.c)),cw*0.64,Math.max(1,Math.abs(Y(k.o)-Y(k.c))))});
+  x.globalAlpha=1;const X0=10+80*cw;x.strokeStyle=col('accent');x.setLineDash([5,4]);x.beginPath();x.moveTo(X0,4);x.lineTo(X0,h-4);x.stroke();x.setLineDash([]);x.strokeStyle=col('muted');x.beginPath();x.moveTo(10,Y(C[cut-1].c));x.lineTo(w-50,Y(C[cut-1].c));x.stroke();
+  x.fillStyle=col('muted');x.font='11px "IBM Plex Mono", monospace';x.fillText(fp(hi),w-48,16);x.fillText(fp(lo),w-48,h-14)}
+async function trnRound(){const out=$('#trnOut'),cv=$('#trnCv');if(!out||!cv)return;out.innerHTML='Завантажую випадковий графік…';const ids=watchKeys().filter(k=>!String(k).includes(':'));const id=ids[Math.floor(Math.random()*ids.length)]||'BTCUSDT',tf=['15m','1h','4h'][Math.floor(Math.random()*3)];
+  let C;try{C=await withTimeout(fetchCandles(symFor(id),tf,true,true),25000)}catch(e){out.textContent='Не вдалося завантажити дані.';return}if(!C||C.length<140){out.textContent='Замало даних, спробуйте ще.';return}
+  const cut=100+Math.floor(Math.random()*(C.length-130));trnDraw(cv,C,cut,0);let model=null;try{model=analyze(C,cut,null,id).call.dir}catch(e){}
+  out.innerHTML=`<p>Монета прихована, таймфрейм ${esc((IVS.find(v=>v.k===tf)||{}).l)}. Що буде за наступні 20 свічок?</p><div class="add"><button class="btn up-btn" type="button" data-g="1">▲ Лонг</button><button class="btn down-btn" type="button" data-g="-1">▼ Шорт</button><button class="btn" type="button" data-g="0">Пропустити (не входив би)</button></div>`;
+  out.onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;out.onclick=null;const g=+b.dataset.g;for(let s=1;s<=20;s++){trnDraw(cv,C,cut,s);await new Promise(r=>setTimeout(r,60))}
+    const ret=C[cut+19].c/C[cut-1].c-1,res=g*ret;if(g){TRN.n++;if(res>0)TRN.w++;TRN.sum+=res;TRN.hist.push({t:Date.now(),g,ret})}trnSave();
+    out.innerHTML=`<p class="mp-big ${g?(res>0?'pos':'neg'):''}">${g?(res>0?'✓ Влучно!':'✕ Не вгадали.'):'Пропущено.'} Ціна за 20 свічок: ${pct(ret,2)}. Це була ${esc(coinName(id))}, ${new Date(C[cut-1].t).toLocaleDateString('uk-UA')}.</p>
+     <p class="readout">Модель терміналу тоді казала: <b>${model>0?'Лонг':model<0?'Шорт':'Чекати'}</b>${model&&g?(model===g?' — як і ви':' — інакше, ніж ви'):''}.</p>
+     <p>Ваш рахунок: <b>${TRN.n}</b> рішень, влучно <b>${TRN.n?fmt(TRN.w/TRN.n*100,0):0}%</b>, сумарно <b class="${TRN.sum>=0?'pos':'neg'}">${pct(TRN.sum,1)}</b>.${TRN.n>=20?(TRN.w/TRN.n>0.55?' Непогано — інтуїція працює.':' Поки на рівні випадковості — не довіряйте «чуйці» в реальних угодах.'):''}</p><div class="add"><button class="btn primary" type="button" id="trnNext">Наступний графік</button></div>`;$('#trnNext').onclick=trnRound}}
+function trnOpen(){ttModal('Тренування «вгадай рух»','<canvas id="trnCv" width="900" height="360" style="width:100%;max-width:900px;height:auto;border:1px solid var(--line);border-radius:8px"></canvas><div id="trnOut"></div><p class="note">Справжні історичні графіки Bybit з вашого списку. Гроші не задіяні — це тренування ока.</p>');trnRound()}
+
+/* ================= 7. ЦІЛІ НА МІСЯЦЬ ================= */
+var GOAL=Object.assign({on:true,loss:0,target:0,trades:0,block:true,sent:{}},lsGet('tt-goal',{}));
+function goalSave(){lsSet('tt-goal',GOAL)}
+function goalStats(){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),1).getTime(),T=JR.filter(t=>t.t>=a).map(t=>jrPnl(t)).filter(v=>v!=null);const cap=+($('#rCap')||{}).value||10000;
+  return{p:T.reduce((s,v)=>s+v,0),n:T.length,loss:GOAL.loss>0?GOAL.loss:cap*0.1,target:GOAL.target>0?GOAL.target:cap*0.05,trades:GOAL.trades>0?GOAL.trades:0,mk:n.getFullYear()+'-'+n.getMonth(),dayLeft:new Date(n.getFullYear(),n.getMonth()+1,0).getDate()-n.getDate()}}
+{const _rb=riskBlocked;riskBlocked=function(){const b=_rb();if(b)return b;try{if(GOAL.on&&GOAL.block){const g=goalStats();if(g.p<=-g.loss)return{why:`мінус за місяць ${fmt(g.p,2)} $ — ліміт місяця ${fmt(g.loss,0)} $`,until:'наступного місяця'}}}catch(e){}return null}}
+function goalHtml(){const g=goalStats(),bar=(v,max,good)=>{const p=max>0?Math.min(100,Math.max(0,v/max*100)):0;return`<div class="rk-bar"><i style="width:${p}%;background:var(--${good?(p>=100?'up':'accent'):p>=100?'down':p>=70?'warn':'up'})"></i></div>`};
+  return`<div class="goal"><div class="mood-head"><span class="lbl">🎯 Цілі на місяць</span><label class="chk" style="margin-left:auto"><input type="checkbox" id="gBlock"${GOAL.block?' checked':''}> Блокувати сигнали після ліміту місяця</label></div>
+   <div class="sc-ctl"><label class="ctl"><span class="lbl">Ліміт втрат, $</span><input class="tinput" id="gLoss" type="number" min="0" step="10" value="${GOAL.loss||''}" placeholder="${fmt(g.loss,0)}" style="width:110px"></label>
+   <label class="ctl"><span class="lbl">Бажаний результат, $</span><input class="tinput" id="gTgt" type="number" min="0" step="10" value="${GOAL.target||''}" placeholder="${fmt(g.target,0)}" style="width:110px"></label>
+   <label class="ctl"><span class="lbl">Макс. угод за місяць</span><input class="tinput" id="gTr" type="number" min="0" step="1" value="${GOAL.trades||''}" placeholder="без ліміту" style="width:110px"></label></div>
+   <div class="goal-rows"><div><small>Результат місяця: <b class="${g.p>=0?'pos':'neg'}">${g.p>=0?'+':''}${fmt(g.p,2)} $</b> з цілі ${fmt(g.target,0)} $</small>${bar(Math.max(0,g.p),g.target,true)}</div>
+   <div><small>Використано ліміту втрат: ${fmt(Math.max(0,-g.p),2)} $ з ${fmt(g.loss,0)} $</small>${bar(Math.max(0,-g.p),g.loss,false)}</div>
+   ${g.trades?`<div><small>Угод: ${g.n} з ${g.trades}</small>${bar(g.n,g.trades,false)}</div>`:`<div><small>Угод цього місяця: ${g.n}</small></div>`}</div><p class="note">До кінця місяця ${g.dayLeft} дн. Порожні поля: ліміт — 10% капіталу, ціль — 5%.</p></div>`}
+function renderGoal(){const rp=$('#riskPanel');if(!rp)return;let b=$('#goalBox');if(!b){b=document.createElement('div');b.id='goalBox';rp.appendChild(b)}b.innerHTML=goalHtml();
+  const sv=()=>{GOAL.loss=+$('#gLoss').value||0;GOAL.target=+$('#gTgt').value||0;GOAL.trades=+$('#gTr').value||0;GOAL.block=$('#gBlock').checked;goalSave();renderGoal()};['gLoss','gTgt','gTr','gBlock'].forEach(i=>$('#'+i).onchange=sv)}
+function goalTick(){if(!GOAL.on)return;const g=goalStats(),once=(k,msg,kind)=>{const kk=g.mk+k;if(GOAL.sent[kk])return;GOAL.sent[kk]=Date.now();goalSave();notify(msg,kind||'info','rules')};
+  if(-g.p>=g.loss)once('L100',`⛔ Ліміт втрат на місяць вичерпано (${fmt(g.p,2)} $). Найкраще рішення — пауза до наступного місяця.`,'loss');else if(-g.p>=g.loss*0.8)once('L80',`⚠ Використано 80% місячного ліміту втрат (${fmt(g.p,2)} $ з −${fmt(g.loss,0)} $). Зменшіть розмір угод.`,'loss');else if(-g.p>=g.loss*0.5)once('L50',`Використано половину місячного ліміту втрат. Торгуйте лише найкращі сигнали.`);
+  if(g.p>=g.target)once('T100',`🎯 Ціль місяця досягнуто: +${fmt(g.p,2)} $! Зменште ризик, щоб не віддати прибуток.`,'win');else if(g.p>=g.target*0.5)once('T50',`Пройдено половину цілі місяця: +${fmt(g.p,2)} $ з ${fmt(g.target,0)} $.`,'win');
+  if(g.trades&&g.n>=g.trades)once('N100',`Досягнуто ліміту угод на місяць (${g.n}). Далі — лише найсильніші сетапи.`);for(const k in GOAL.sent)if(Date.now()-GOAL.sent[k]>40*86400000)delete GOAL.sent[k]}
+
+/* ================= 8. НОТАТКИ ГОЛОСОМ ================= */
+var MIC={rec:null,el:null};
+function micAttach(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||!DIRECT)return;
+  document.querySelectorAll('#jrForm [name=jnote], #askBox input[name=why], #planForm [name=why]').forEach(inp=>{if(inp.dataset.mic)return;inp.dataset.mic='1';const b=document.createElement('button');b.type='button';b.className='ib mic';b.textContent='🎤';b.title='Надиктувати нотатку';b.setAttribute('aria-label','Надиктувати нотатку');inp.after(b);
+    b.onclick=()=>{if(MIC.rec){try{MIC.rec.stop()}catch(e){}return}const r=new SR();r.lang='uk-UA';r.interimResults=true;r.continuous=true;MIC.rec=r;MIC.el=inp;const base=inp.value?inp.value.replace(/\s*$/,' '):'';b.classList.add('on');b.textContent='⏺';
+      r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;inp.value=(base+t).slice(0,+inp.maxLength>0?+inp.maxLength:400);inp.dispatchEvent(new Event('input',{bubbles:true}))};
+      r.onend=r.onerror=()=>{MIC.rec=null;b.classList.remove('on');b.textContent='🎤'};try{r.start()}catch(e){MIC.rec=null}}})}
+
+/* ================= 9. ЩОТИЖНЕВА КОПІЯ В GITHUB ================= */
+async function ghWeekly(force){if(!DIRECT||!GH.token||!GH.repo||GH.weekly===false)return;if(!force&&Date.now()-(GH.wLast||0)<7*86400000)return;
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),path=`backups/terminal-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
+  try{const data=backupData(),txt=JSON.stringify({app:'Торговий термінал',version:1,weekly:true,saved:d.toISOString(),data},null,1);const cur=await ghApi(path);
+    await ghApi(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Щотижнева копія терміналу '+d.toLocaleDateString('uk-UA'),content:b64(txt),...(cur.status===200&&cur.j.sha?{sha:cur.j.sha}:{})})});
+    GH.wLast=Date.now();lsSet('tt-gh',GH);const m=$('#ghMsg');if(m)m.textContent='Щотижнева копія збережена: '+path;if(!force)notify('Щотижнева резервна копія терміналу збережена в GitHub.','info','none')}catch(e){const m=$('#ghMsg');if(m)m.textContent='Щотижнева копія не вдалася: '+(e.msg||'')}}
+function initGhWeekly(){const a=$('#ghAuto');if(!a||$('#ghWeek'))return;const l=document.createElement('label');l.className='chk';l.innerHTML='<input type="checkbox" id="ghWeek"> Щотижня окрема копія в папку backups/ (історія за тижнями)';a.closest('label').after(l);
+  $('#ghWeek').checked=GH.weekly!==false;$('#ghWeek').onchange=e=>{GH.weekly=e.target.checked;lsSet('tt-gh',GH);if(GH.weekly)ghWeekly()}}
+
+/* ================= 10. ДОСТУП ДЛЯ НАСТАВНИКА (лише перегляд) ================= */
+function shareData(withNotes){const T=JR.map(t=>({...t,p:jrPnl(t)})).filter(t=>t.p!=null).sort((a,b)=>a.t-b.t),W=T.filter(t=>t.p>0),L=T.filter(t=>t.p<0),gw=W.reduce((s,t)=>s+t.p,0),gl=-L.reduce((s,t)=>s+t.p,0);
+  const mon={};T.forEach(t=>{const d=new Date(t.t),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const o=mon[k]||(mon[k]={n:0,w:0,p:0});o.n++;o.p+=t.p;if(t.p>0)o.w++});
+  const coins={};T.forEach(t=>{const o=coins[t.sym]||(coins[t.sym]={n:0,w:0,p:0});o.n++;o.p+=t.p;if(t.p>0)o.w++});const sig=sigAgg(SIG.log.filter(e=>Date.now()-e.t<30*86400000));
+  return{T,W,L,gw,gl,mon,coins,sig,withNotes,plans:PLANS.map(planCmp).filter(Boolean),at:new Date()}}
+function shareMd(d){const f=v=>(v>=0?'+':'')+v.toFixed(2)+' $',l=[];l.push('# Журнал угод — тільки перегляд','',`Оновлено: ${d.at.toLocaleString('uk-UA',TZO())} · Торговий термінал · © Власність Дмитра Богатька`,'','> Тут лише журнал і статистика. Ключів, балансу й відкритих позицій немає.','');
+  l.push('## Підсумки','',`| Угод | Вінрейт | Результат | Профіт-фактор | Середній виграш | Середній програш |`,'|---|---|---|---|---|---|',`| ${d.T.length} | ${d.T.length?Math.round(d.W.length/d.T.length*100):0}% | ${f(d.gw-d.gl)} | ${d.gl>0?(d.gw/d.gl).toFixed(2):'—'} | ${d.W.length?f(d.gw/d.W.length):'—'} | ${d.L.length?f(-d.gl/d.L.length):'—'} |`,'');
+  if(d.plans.length)l.push(`План угоди дотримано в ${d.plans.filter(x=>x.kept).length} з ${d.plans.length} випадків.`,'');if(d.sig.n)l.push(`Сигнали терміналу за 30 днів: перевірено ${d.sig.n}, спрацювало ${Math.round(d.sig.wr*100)}%.`,'');
+  l.push('## По місяцях','','| Місяць | Угод | Вінрейт | Результат |','|---|---|---|---|',...Object.entries(d.mon).sort().reverse().map(([k,o])=>`| ${k} | ${o.n} | ${Math.round(o.w/o.n*100)}% | ${f(o.p)} |`),'');
+  l.push('## По монетах','','| Монета | Угод | Вінрейт | Результат |','|---|---|---|---|',...Object.entries(d.coins).sort((a,b)=>b[1].p-a[1].p).map(([k,o])=>`| ${coinName(k)} | ${o.n} | ${Math.round(o.w/o.n*100)}% | ${f(o.p)} |`),'');
+  l.push('## Останні угоди','',`| Дата | Монета | Напрям | Вхід | Вихід | Результат${d.withNotes?' | Нотатка':''} |`,`|---|---|---|---|---|---${d.withNotes?'|---':''}|`,...d.T.slice(-60).reverse().map(t=>`| ${new Date(t.t).toLocaleString('uk-UA',{...TZO(),day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})} | ${coinName(t.sym)} | ${t.dir>0?'Лонг':'Шорт'} | ${t.entry||'—'} | ${t.exit||'—'} | ${f(t.p)}${d.withNotes?` | ${String(t.note||'').replace(/[|\n]/g,' ').slice(0,120)}`:''} |`));return l.join('\n')}
+function shareHtmlFile(md){const esc2=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let html='',inT=false;for(const line of md.split('\n')){if(line.startsWith('|')){if(/^\|---/.test(line))continue;const cells=line.split('|').slice(1,-1).map(c=>esc2(c.trim()));if(!inT){html+='<table><tr>'+cells.map(c=>`<th>${c}</th>`).join('')+'</tr>';inT=true}else html+='<tr>'+cells.map(c=>`<td class="${/^\+/.test(c)?'p':/^-/.test(c)?'n':''}">${c}</td>`).join('')+'</tr>';continue}
+    if(inT){html+='</table>';inT=false}if(line.startsWith('# '))html+=`<h1>${esc2(line.slice(2))}</h1>`;else if(line.startsWith('## '))html+=`<h2>${esc2(line.slice(3))}</h2>`;else if(line.startsWith('> '))html+=`<p class="q">${esc2(line.slice(2))}</p>`;else if(line.trim())html+=`<p>${esc2(line)}</p>`}if(inT)html+='</table>';
+  return`<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Журнал угод — перегляд</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:24px 16px;color:#16231d;background:#fff}h1{color:#1f5d45}table{border-collapse:collapse;width:100%;margin:8px 0 20px;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid #dde5e0;text-align:left}th{background:#eef4f0}.p{color:#16794c}.n{color:#c0392b}.q{background:#eef4f0;padding:8px 12px;border-radius:8px}@media(max-width:600px){table{display:block;overflow-x:auto}}</style></head><body>${html}</body></html>`}
+async function shareGist(md){if(!GH.token)throw{msg:'Підключіть GitHub у «Мої дані» (той самий токен, що й для копії).'};const body={description:'Журнал угод — перегляд (Торговий термінал)',public:false,files:{'journal.md':{content:md}}};
+  const url=GH.gist?'https://api.github.com/gists/'+GH.gist:'https://api.github.com/gists';const r=await fetch(url,{method:GH.gist?'PATCH':'POST',headers:{'Authorization':'Bearer '+GH.token.trim(),'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+  if(r.status===404&&GH.gist){GH.gist='';lsSet('tt-gh',GH);return shareGist(md)}if(!r.ok)throw{msg:r.status===403||r.status===401?'Токену бракує дозволу на Gists: у налаштуваннях токена GitHub додайте Account permissions → Gists → Read and write.':(j.message||'GitHub '+r.status)};GH.gist=j.id;GH.gistUrl=j.html_url;lsSet('tt-gh',GH);return j.html_url}
+function shareOpen(){ttModal('Доступ для наставника',`<p>Наставник або друг побачить <b>лише журнал і статистику</b>: підсумки, місяці, монети, останні угоди, дотримання планів. Ключів, балансу, позицій і налаштувань там немає.</p>
+   <label class="chk"><input type="checkbox" id="shNotes"> Показувати мої нотатки до угод</label>
+   <div class="add"><button class="btn primary" type="button" id="shGist" ${DIRECT?'':'disabled'}>Створити / оновити посилання</button><button class="btn" type="button" id="shFile">Зберегти файл для пересилання</button>${GH.gist?'<button class="btn" type="button" id="shStop">Закрити доступ</button>':''}</div>
+   <div class="readout" id="shMsg">${GH.gistUrl?`Поточне посилання: <a href="${esc(GH.gistUrl)}" target="_blank" rel="noopener">${esc(GH.gistUrl)}</a>`:''}</div>
+   <p class="note">Посилання — секретний gist на вашому GitHub: його не видно в пошуку, відкриває лише той, кому ви його дали. Щоб оновити дані, натисніть кнопку ще раз — посилання залишиться тим самим. ${DIRECT?'':'Посилання створюється в програмі для Windows або на Android.'}</p>`,{onOpen(){
+    $('#shGist').onclick=async()=>{const m=$('#shMsg');m.textContent='Створюю…';try{const u=await shareGist(shareMd(shareData($('#shNotes').checked)));m.innerHTML=`Готово. Посилання для наставника: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a> <button class="btn" type="button" id="shCopy">Копіювати</button>`;$('#shCopy').onclick=()=>{navigator.clipboard.writeText(u).then(()=>{$('#shCopy').textContent='Скопійовано ✓'},()=>{})}}catch(e){m.innerHTML=`<span class="err">${esc(e.msg||'не вдалося')}</span>`}};
+    $('#shFile').onclick=async()=>{const ok=await saveBin('журнал-для-наставника.html',new TextEncoder().encode(shareHtmlFile(shareMd(shareData($('#shNotes').checked)))),'text/html');$('#shMsg').textContent=ok?'Файл збережено — надішліть його наставнику будь-яким месенджером.':'Не вдалося зберегти.'};
+    const st=$('#shStop');if(st)st.onclick=async()=>{try{await fetch('https://api.github.com/gists/'+GH.gist,{method:'DELETE',headers:{'Authorization':'Bearer '+GH.token.trim(),'Accept':'application/vnd.github+json'}})}catch(e){}GH.gist='';GH.gistUrl='';lsSet('tt-gh',GH);$('#shMsg').textContent='Доступ закрито: посилання більше не працює.';st.remove()}}})}
+
+/* ================= ЗАПУСК v3.0 ================= */
+function initV30(){
+  const side=document.querySelector('aside.side');if(side&&!$('#recBox')){const r=document.createElement('section');r.className='panel rec';r.id='recBox';side.prepend(r)}
+  {const _rc=renderCall;renderCall=function(){_rc.apply(this,arguments);try{renderRec()}catch(e){}}}
+  {const _rj=renderJR;renderJR=function(){_rj.apply(this,arguments);try{renderPlans()}catch(e){}try{renderGoal()}catch(e){}try{micAttach()}catch(e){}}}
+  {const _rk=renderRisk2;renderRisk2=function(){_rk.apply(this,arguments);try{if(!$('#goalBox'))renderGoal()}catch(e){}}}
+  const jx=$('#jrXlsx');if(jx&&!$('#mentorBtn')){const b=document.createElement('button');b.className='btn';b.type='button';b.id='mentorBtn';b.textContent='👁 Доступ для наставника';b.onclick=shareOpen;const pk=document.querySelector('.pdf-pick');(pk||jx).after(b)}
+  const mp=$('#mpBtn');if(mp&&!$('#trnBtn')){const b=document.createElement('button');b.className='btn';b.type='button';b.id='trnBtn';b.textContent='🎯 Тренування';b.title='Вгадай рух на справжніх історичних графіках';b.onclick=trnOpen;($('#themeBtn')||mp).after(b)}
+  const sf=document.querySelector('#sigPanel .sf-box');if(sf&&!$('#fxOn')){const l=document.createElement('label');l.className='chk';l.innerHTML=`<input type="checkbox" id="fxOn"> Сповіщати про екстремальний фандинг (від <input class="tinput" id="fxF" type="number" min="0.01" max="1" step="0.01" style="width:64px">%) і перекіс лонгів/шортів (від <input class="tinput" id="fxL" type="number" min="55" max="95" step="1" style="width:56px">%)`;sf.appendChild(l);
+    $('#fxOn').checked=FX.on;$('#fxF').value=FX.fund;$('#fxL').value=FX.ls;$('#fxOn').onchange=e=>{FX.on=e.target.checked;fxSave()};$('#fxF').onchange=e=>{FX.fund=Math.max(0.01,+e.target.value||0.05);fxSave()};$('#fxL').onchange=e=>{FX.ls=Math.min(95,Math.max(55,+e.target.value||75));fxSave()}}
+  try{initGhWeekly()}catch(e){}try{renderPlans();renderGoal();micAttach();renderRec()}catch(e){console.error(e)}
+  setInterval(()=>{try{renderRec()}catch(e){}},5000);setInterval(goalTick,10*60000);setTimeout(goalTick,30000);setInterval(fxTick,10*60000);setTimeout(fxTick,45000);setTimeout(()=>ghWeekly(),60000);setInterval(()=>ghWeekly(),6*3600000);
+  {const _ve=voiceExec;voiceExec=function(raw){const s=raw.toLowerCase();if(/тренуван|вгадай/.test(s)){trnOpen();return'тренування'}if(/схож/.test(s)){simOpen();return'схожі ситуації'}if(/план угод/.test(s)){planOpen(recNow());return'план угоди'}if(/ціл[іь] на місяць|цілі/.test(s)){const r=$('#riskPanel');if(r)r.scrollIntoView({behavior:'smooth'});return'цілі на місяць'}if(/що робити|порад|рекоменд/.test(s)){const r=$('#recBox');if(r)r.scrollIntoView({behavior:'smooth'});const R=recNow();return R?R.t:'немає даних'}return _ve(raw)}}}
+initV30();
 
 load();
 if(document.fonts)document.fonts.ready.then(draw);
