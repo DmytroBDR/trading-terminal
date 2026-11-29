@@ -1,0 +1,6 @@
+{
+ "version": "2.1",
+ "url": "https://raw.githubusercontent.com/DmytroBDR/trading-terminal/main/TradingTerminal-Setup.exe",
+ "sha256": "c925d985ad0ecbc050c3045d6221e42c005c3e80aea7cefcc5862d78208560f9",
+ "notes": "Значок біля годинника, робота у фоні, автозапуск, кілька графіків, малювання, підбір налаштувань, позиції Bybit."
+}
