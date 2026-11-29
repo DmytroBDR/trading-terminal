@@ -422,10 +422,25 @@ body.dense2 .rkc-g{display:none}
 .acc-list{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .acc-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 .acc-chip .ib{padding:2px 7px;min-width:0}
-.rkc-m{display:none;align-items:center;gap:5px;margin-top:6px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.rkc-m i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.rkc-m{display:none;align-items:baseline;gap:5px;margin-top:6px;font-size:11.5px;line-height:1.4;color:var(--muted);max-width:100%}
+.rkc-m i{width:8px;height:8px;border-radius:50%;flex:0 0 auto;align-self:center}
 @media (max-width:760px){.rkc{display:none}.rkc-m{display:flex}#mpBtn,#tourBtn{padding:6px 10px}}
 body.dense2 .rkc-m{display:none}
+/* v2.9 */
+.why-now{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
+.why-now summary{cursor:pointer;color:var(--accent);font-weight:600}.why-now ul{margin:6px 0 2px;padding-left:18px;display:grid;gap:4px}
+.mtf-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;font-size:11px}
+.mtf{padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.mtf.l{color:var(--up);border-color:var(--up)}.mtf.s{color:var(--down);border-color:var(--down)}.mtf-row b{color:var(--up);font-size:11px}
+.mtf-strip{margin-top:8px}
+.tune{border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin:0 0 12px}.tune ul{margin:6px 0;padding-left:18px;display:grid;gap:6px}.tune p{margin:6px 0}
+.tune-wait{margin:0 0 10px}
+body.cooling #call,body.cooling #wl .chip{opacity:.35;filter:grayscale(1)}
+.cool-banner{border-color:var(--accent)}
+.pw{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.pw.bad{border-color:var(--down)}.pw ul{flex-basis:100%;margin:0;padding-left:18px;color:var(--down)}
+.ask-box{border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin:0 0 12px;display:grid;gap:10px}
+.ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ask>div{flex-basis:100%}.ask input{flex:1 1 240px;min-width:0}
+.pdf-pick{display:inline-flex;gap:6px;align-items:center}
 </style>
 
 <div class="owner" aria-label="Власник">© Власність Дмитра Богатька</div>
@@ -1257,6 +1272,7 @@ function drawMain(){const c=$('#chart');const{ctx,w,h}=prep(c);const C=state.can
   const bw=Math.max(1,cw*0.65);
   if(I&&IND.vol){let mv=0;for(let i=A;i<=B;i++)if(isFinite(C[i].v))mv=Math.max(mv,C[i].v);if(mv>0){const vh=(mainH-padT)*0.18;for(let i=A;i<=B;i++){const v=C[i].v;if(!isFinite(v))continue;ctx.fillStyle=C[i].c>=C[i].o?up:dn;ctx.globalAlpha=.22;const hh=v/mv*vh;ctx.fillRect(x(i)-bw/2,mainH-6-hh,bw,hh)}ctx.globalAlpha=1}}
   try{drawOiLiq(ctx,C,A,B,x,y,mainH,padT,cw)}catch(e){}
+  try{drawLZ(ctx,C,A,B,x,y,mainH,padT)}catch(e){}
   try{drawHeat(ctx,C,A,B,x,y,mainH,padT)}catch(e){}
   try{drawVP(ctx,C,A,B,x,y)}catch(e){}
   try{drawCmp(ctx,C,A,B,x,y)}catch(e){}
@@ -2526,7 +2542,7 @@ async function initPos(){renderPos();if(!TT)return;
     $('#posKey').value='';$('#posSecret').value='';
     if(!r.ok){$('#posMsg').innerHTML=`<span class="err">${esc(r.error||'Ключ не прийнято')}</span>`;return}
     POS.keys={set:true,mask:r.mask};$('#posMsg').textContent='Ключ збережено зашифрованим. Завантажую позиції…';renderPos();posLoad()};
-  $('#posImp').onclick=posImport;$('#posPanel').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openCoin(o.dataset.open)});
+  $('#posImp').onclick=()=>posImport(false);$('#posPanel').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openCoin(o.dataset.open)});
   setInterval(()=>{if(!document.hidden||(TT&&TT.bg))posLoad()},10000)}
 
 /* ================= 1–2. ПРОГРАМА: оновлення, фон, автозапуск ================= */
@@ -3431,7 +3447,7 @@ async function initPos(){if(TT){const s=$('#posSave');if(s&&!$('#posName')){cons
     $('#posKey').value='';$('#posSecret').value='';if($('#posName'))$('#posName').value='';
     if(!r.ok){$('#posMsg').innerHTML=`<span class="err">${esc(r.error||'Ключ не прийнято')}</span>`;return}
     POS.keys={set:true,mask:r.mask,accounts:r.accounts||[{id:'',name:n||'Основний',mask:r.mask}]};POS.adding=false;$('#posMsg').textContent='Ключ збережено зашифрованим. Завантажую позиції…';renderPos();posLoad()};
-  $('#posImp').onclick=posImport;
+  $('#posImp').onclick=()=>posImport(false);
   $('#posPanel').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){openCoin(o.dataset.open);return}
     if(e.target.closest('#posAdd')){POS.adding=!POS.adding;renderPos();if(POS.adding)try{$('#posName').focus()}catch(_){}return}
     const d=e.target.closest('[data-accdel]');if(d){if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Так?';setTimeout(()=>{d.dataset.c='';d.textContent='✕'},3500);return}
@@ -3449,7 +3465,7 @@ async function initPos(){if(TT){const s=$('#posSave');if(s&&!$('#posName')){cons
 async function phoneUpdCheck(){if(TT||!window.__NATIVE_APP__||!/Android/i.test(navigator.userAgent))return;try{const r=await fetch('https://raw.githubusercontent.com/DmytroBDR/trading-terminal/main/update.json?t='+Date.now());const u=await r.json();
   const cur=APP_VER;const nw=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
   if(u&&u.version&&nw(u.version,cur)){const bn=$('#updBanner');if(bn){bn.hidden=false;bn.innerHTML=`Доступна версія ${esc(u.version)} для телефона. <a class="btn primary" href="https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal.apk" target="_blank" rel="noopener">Завантажити оновлення</a>`}}}catch(e){}}
-var APP_VER='2.8.1';
+var APP_VER='2.9';
 
 /* ================= ЗАПУСК ================= */
 function initV28(){
@@ -3462,6 +3478,256 @@ function initV28(){
   let seen=null;try{seen=localStorage.getItem('tt-tour')}catch(e){seen='1'}
   if(!seen&&!(TT&&TT.bg)&&!/[?&]bg=1/.test(location.search)&&!document.hidden)setTimeout(()=>{if(!$('#ttModal'))tourStart()},3500)}
 initV28();
+
+/* ================= v2.9 · 2. ЧОМУ САМЕ ЗАРАЗ ================= */
+function whyNow(){const c=state.call,R=state.results;if(!c||!R)return null;const ids=STRATS.map(s=>s.id).filter(id=>R[id]&&R[id].pos&&R[id].pos.length);if(!ids.length)return null;
+  const L=R[ids[0]].pos.length-1,nm=id=>(STRATS.find(s=>s.id===id)||{}).name||id;
+  const pro=ids.filter(id=>R[id].pos[L]>0),con=ids.filter(id=>R[id].pos[L]<0),flat=ids.filter(id=>!R[id].pos[L]);
+  const adj=(()=>{try{return moodAdj()}catch(e){return{L:ENTRY,S:ENTRY}}})(),thr=c.dir>0?adj.L:c.dir<0?adj.S:ENTRY;
+  const sc=c.score||0,lines=[];
+  if(c.dir){const forI=c.dir>0?pro:con,agI=c.dir>0?con:pro;
+    lines.push(`<b>За ${c.dir>0?'лонг':'шорт'} (${forI.length}):</b> ${forI.map(nm).join(', ')||'—'}`);
+    lines.push(`<b>Проти (${agI.length}):</b> ${agI.map(nm).join(', ')||'ніхто'}${flat.length?` · поза ринком: ${flat.length}`:''}`);
+    const need=Math.max(0,Math.abs(sc)-thr);const k=Math.max(1,Math.ceil(need*ids.length/1.6));
+    const stop=c.run&&c.run.stop?c.run.stop:c.stop;
+    lines.push(`<b>Сигнал зникне, якщо:</b> ${stop?`свічка закриється ${c.dir>0?'нижче':'вище'} ${fp(stop)} (${pct(stop/state.candles[state.candles.length-1].c-1,2)}) — це стоп; `:''}або ще приблизно ${k} ${k===1?'стратегія перейде':'стратегії перейдуть'} на інший бік (сила зараз ${fmt(Math.abs(sc)*100,0)}%, потрібно ${fmt(thr*100,0)}%).`)}
+  else{lines.push(`<b>За лонг:</b> ${pro.length} · <b>за шорт:</b> ${con.length} · <b>поза ринком:</b> ${flat.length}. Сила ${sc>=0?'лонгу':'шорту'} ${fmt(Math.abs(sc)*100,0)}% — для входу потрібно ${fmt(ENTRY*100,0)}%.`);
+    const up=c.upT,dn=c.dnT;if(up||dn)lines.push(`<b>Сигнал з'явиться, якщо:</b> ${up?`свічка закриється вище ${fp(up)} (лонг)`:''}${up&&dn&&state.side!=='long'?' або ':''}${dn&&state.side!=='long'?`нижче ${fp(dn)} (шорт)`:''}.`)}
+  if(c.htf!=null&&HTF[state.iv]){const tl=(IVS.find(v=>v.k===HTF[state.iv])||{}).l;lines.push(`<b>Старший таймфрейм ${tl}:</b> ${c.htf>0?'ріст':c.htf<0?'падіння':'без тренду'}${c.dir?(c.htf===c.dir?' — підтверджує':' — не підтверджує'):''}.`)}
+  try{const z=LZ.cache&&LZ.cache.near;if(z)lines.push(`<b>Найближча зона ліквідацій:</b> ${z.side>0?'шортів вище':'лонгів нижче'} ≈ ${fp(z.p)} (${pct(z.p/z.px-1,1)}) — ціна часто тягнеться туди.`)}catch(e){}
+  return lines}
+{const _rc=renderCall;renderCall=function(){_rc.apply(this,arguments);try{const el=$('#call');if(!el)return;const o=el.querySelector('.why-now');if(o)o.remove();const L=whyNow();if(!L)return;
+  const d=document.createElement('details');d.className='why-now';d.open=WHYOPEN;d.innerHTML=`<summary>Чому саме зараз</summary><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;d.addEventListener('toggle',()=>{WHYOPEN=d.open;lsSet('tt-why',WHYOPEN)});
+  const sf=el.querySelector('.sf-note');el.insertBefore(d,sf||null);const st=el.querySelector('.mtf-strip');if(st)st.remove();const m=mtfStrip(state.sym,state.call.dir);if(m){const s=document.createElement('div');s.className='mtf-strip';s.innerHTML=m;el.insertBefore(s,d)}}catch(e){}}}
+var WHYOPEN=lsGet('tt-why',true);
+
+/* ================= 3. КІЛЬКА ТАЙМФРЕЙМІВ НА КАРТЦІ ================= */
+var MTV={c:{},q:[],busy:0,on:lsGet('tt-mtf',true)};
+function mtfTfs(){const a=[state.iv];let k=HTF[state.iv];while(k&&a.length<3){a.push(k);k=HTF[k]}return a}
+function mtfGet(id,tf){const o=MTV.c[id+'|'+tf];return o&&Date.now()-o.t<(['1m','3m','5m'].includes(tf)?4:12)*60000?o:null}
+function mtfNeed(id,tf){if(mtfGet(id,tf)||MTV.q.some(x=>x[0]===id&&x[1]===tf))return;MTV.q.push([id,tf]);mtfPump()}
+async function mtfPump(){while(MTV.busy<2&&MTV.q.length){const[id,tf]=MTV.q.shift();MTV.busy++;(async()=>{try{const C=await withTimeout(fetchCandles(symFor(id),tf,true,true),25000);const a=analyze(C,C.length-1,null,id);MTV.c[id+'|'+tf]={d:a.call.dir,s:a.call.score,t:Date.now()}}catch(e){MTV.c[id+'|'+tf]={d:null,t:Date.now()-9*60000}}finally{MTV.busy--;clearTimeout(mtfPump.r);mtfPump.r=setTimeout(()=>{try{renderWatch()}catch(_){}try{renderCall()}catch(_){}},400);mtfPump()}})()}}
+function mtfStrip(id,curDir){if(!MTV.on||String(id).includes(':')||(!DIRECT&&id!==state.sym))return'';const T=mtfTfs();let agree=0,n=0;
+  const cells=T.map((tf,i)=>{let d=i===0?curDir:null;if(i>0){const o=mtfGet(id,tf);if(o)d=o.d;else mtfNeed(id,tf)}if(d!=null){n++;if(curDir&&d===curDir)agree++}
+    const l=(IVS.find(v=>v.k===tf)||{}).l||tf;return`<span class="mtf ${d>0?'l':d<0?'s':d===0?'w':'u'}" title="${esc(l)}: ${d>0?'Лонг':d<0?'Шорт':d===0?'Чекати':'завантажую…'}">${esc(l)} ${d>0?'Л':d<0?'Ш':d===0?'Ч':'…'}</span>`});
+  const all=curDir&&n===T.length&&agree===T.length;return`<div class="mtf-row${all?' all':''}">${cells.join('')}${all?'<b title="Усі таймфрейми в один бік">✓ згода</b>':''}</div>`}
+{const _rh=riskHtml;riskHtml=function(id,s){let h=_rh(id,s);try{h=mtfStrip(id,s.dir)+h}catch(e){}return h}}
+
+/* ================= 4. РІВНІ ЛІКВІДАЦІЙ НАТОВПУ ================= */
+var LZ={cache:null};
+INDS.push(['lz','Зони ліквідацій натовпу','warn']);if(IND.lz===undefined)IND.lz=true;try{renderIndBtns()}catch(e){}
+function lzCalc(C){if(!C||C.length<60)return null;const key=state.sym+state.iv+C.length+C[C.length-1].t+C[C.length-1].c;if(LZ.cache&&LZ.cache.key===key)return LZ.cache;
+  const LV=[[10,.3],[25,.3],[50,.25],[100,.15]],N=Math.min(C.length,400),S=C.length-N,px=C[C.length-1].c;
+  let lo=Infinity,hi=-Infinity;for(let i=S;i<C.length;i++){lo=Math.min(lo,C[i].l);hi=Math.max(hi,C[i].h)}lo=Math.min(lo,px*0.85);hi=Math.max(hi,px*1.15);
+  const NB=120,bs=(hi-lo)/NB,L=new Float64Array(NB),Sh=new Float64Array(NB);
+  const mv=[];for(let i=S;i<C.length;i++)mv.push(isFinite(C[i].v)?C[i].v*((C[i].h+C[i].l+C[i].c)/3):0);const avg=mv.reduce((a,b)=>a+b,0)/mv.length||1;
+  // мінімум/максимум ціни ПІСЛЯ кожної свічки: ліквідності, яких ціна вже торкнулася, більше немає
+  const minAfter=new Float64Array(C.length+1),maxAfter=new Float64Array(C.length+1);minAfter[C.length]=Infinity;maxAfter[C.length]=-Infinity;
+  for(let i=C.length-1;i>=0;i--){minAfter[i]=Math.min(minAfter[i+1],C[i].l);maxAfter[i]=Math.max(maxAfter[i+1],C[i].h)}
+  for(let i=S;i<C.length;i++){const k=C[i],p=(k.h+k.l+k.c)/3,w=(mv[i-S]/avg)*(1+Math.min(2,Math.abs(k.c/k.o-1)*50));
+    for(const[lev,lw]of LV){const ll=p*(1-0.95/lev),sl=p*(1+0.95/lev);
+      if(minAfter[i+1]>ll){const b=Math.floor((ll-lo)/bs);if(b>=0&&b<NB)L[b]+=w*lw}
+      if(maxAfter[i+1]<sl){const b=Math.floor((sl-lo)/bs);if(b>=0&&b<NB)Sh[b]+=w*lw}}}
+  let mx=0;for(let b=0;b<NB;b++)mx=Math.max(mx,L[b],Sh[b]);const zones=[];
+  for(let b=0;b<NB;b++){if(L[b]>mx*0.25)zones.push({p:lo+(b+0.5)*bs,v:L[b],side:-1});if(Sh[b]>mx*0.25)zones.push({p:lo+(b+0.5)*bs,v:Sh[b],side:1})}
+  const near=zones.filter(z=>z.v>mx*0.45).sort((a,b)=>Math.abs(a.p-px)-Math.abs(b.p-px))[0];if(near)near.px=px;
+  LZ.cache={key,lo,bs,NB,L,Sh,mx,zones,near,px};return LZ.cache}
+function drawLZ(ctx,C,A,B,x,y,mainH,padT){if(!IND.lz)return;const z=lzCalc(C);if(!z||!z.mx)return;const cs=getComputedStyle(document.documentElement),col=k=>cs.getPropertyValue('--'+k).trim();
+  const x1=geo.w-geo.padR,wmax=Math.min(140,(x1-geo.padL)*0.16);ctx.save();
+  for(let b=0;b<z.NB;b++){for(const[arr,k]of[[z.L,'down'],[z.Sh,'up']]){const v=arr[b];if(v<z.mx*0.08)continue;const y0=y(z.lo+(b+1)*z.bs),y1=y(z.lo+b*z.bs);if(y1<padT||y0>mainH)continue;
+      ctx.globalAlpha=0.15+0.55*(v/z.mx);ctx.fillStyle=col(k==='down'?'down':'warn');const w=wmax*v/z.mx;ctx.fillRect(x1-w,Math.max(padT,y0),w,Math.max(1,y1-y0-0.5))}}
+  ctx.globalAlpha=1;ctx.font='600 10.5px "IBM Plex Sans", sans-serif';ctx.textAlign='right';
+  const top=z.zones.filter(q=>q.v>z.mx*0.5).sort((a,b)=>b.v-a.v).slice(0,4);top.forEach(q=>{const yy=y(q.p);if(yy<padT+8||yy>mainH-8)return;ctx.fillStyle=col(q.side>0?'warn':'down');ctx.fillText(`${q.side>0?'ліквідації шортів':'ліквідації лонгів'} ${pct(q.p/z.px-1,1)}`,x1-wmax-6,yy+4)});
+  ctx.restore()}
+
+/* ================= 1. АВТОПІДЛАШТУВАННЯ ФІЛЬТРІВ ================= */
+function sfRaw(id,dir,htf){let lv=null;try{lv=riskLevel(id,state.scan[id]||{})}catch(e){}return{htf:htf==null?null:htf===dir,lv,mac:!!macroNear()}}
+{const _sr=sigRec;sigRec=function(src,sym,iv,dir,px,htf){const n=SIG.log.length;_sr.apply(this,arguments);if(SIG.log.length>n){const e=SIG.log[SIG.log.length-1];try{e.fx=sfRaw(sym,dir,htf===undefined?htfFor(sym):htf);sigSave()}catch(_){}}}}
+var SFMUTE=lsGet('tt-sfmute',[]);
+function fxOf(e){if(e.fx)return e.fx;const w=e.why||'';return{htf:/старш/.test(w)?false:null,lv:/ризик монети/.test(w)?2:null,mac:/FOMC|CPI/.test(w)}}
+function tuneCalc(){const D=SIG.log.filter(e=>e.res&&Date.now()-e.t<60*86400000),n=D.length,base=sigAgg(D),out={n,base,tips:[]};if(n<20)return out;
+  const test=(name,key,pred,act)=>{const a=sigAgg(D.filter(e=>pred(fxOf(e),e))),b=sigAgg(D.filter(e=>!pred(fxOf(e),e)));if(a.n<6||b.n<4)return;const gain=a.wr-base.wr;
+    if(gain>=0.05)out.tips.push({key,act,t:`<b>${name}</b>: з ним спрацьовує ${fmt(a.wr*100,0)}% (${a.n} сигн.), без нього ${fmt(b.wr*100,0)}%. Користь +${fmt(gain*100,0)} п.п.`,on:SF.on&&SF[key]});
+    else if(SF.on&&SF[key]&&gain<-0.03)out.tips.push({key,act:'off',t:`<b>${name}</b> поки шкодить: з ним ${fmt(a.wr*100,0)}%, без нього ${fmt(b.wr*100,0)}%. Можна вимкнути.`,on:false})};
+  test('Згода двох таймфреймів','tf2',f=>f.htf!==false,'on');test('Лише мінімальний/середній ризик','risk',f=>f.lv==null||f.lv<2,'on');test('Пауза біля FOMC/CPI','macro',f=>!f.mac,'on');
+  const tfs={};D.forEach(e=>(tfs[e.iv]=tfs[e.iv]||[]).push(e));const tfA=Object.entries(tfs).map(([k,L])=>({k,a:sigAgg(L)})).filter(x=>x.a.n>=8).sort((p,q)=>q.a.wr-p.a.wr);
+  if(tfA.length>1&&tfA[0].a.wr-base.wr>=0.05)out.tips.push({key:'tf',act:'tf',tf:tfA[0].k,t:`<b>Найкращий таймфрейм — ${esc((IVS.find(v=>v.k===tfA[0].k)||{}).l||tfA[0].k)}</b>: ${fmt(tfA[0].a.wr*100,0)}% із ${tfA[0].a.n}.`,on:state.iv===tfA[0].k});
+  const cs={};D.forEach(e=>(cs[e.sym]=cs[e.sym]||[]).push(e));const cA=Object.entries(cs).map(([k,L])=>({k,a:sigAgg(L)})).filter(x=>x.a.n>=5);
+  out.best=cA.filter(x=>x.a.wr>=base.wr+0.1).sort((p,q)=>q.a.wr-p.a.wr).slice(0,5);out.worst=cA.filter(x=>x.a.wr<=base.wr-0.15&&x.a.wr<0.45).sort((p,q)=>p.a.wr-q.a.wr).slice(0,5);return out}
+function renderTune(){let box=$('#tuneOut');if(!box){const s=$('#sigOut');if(!s)return;box=document.createElement('div');box.id='tuneOut';s.before(box)}const t=tuneCalc();
+  if(t.n<20){box.innerHTML=`<div class="readout tune-wait">🧠 Автопідлаштування: зібрано ${t.n} з 20 оцінених сигналів. Коли набереться достатньо, термінал підкаже, які фільтри, таймфрейми й монети працюють найкраще.</div>`;return}
+  const tips=t.tips.map((x,i)=>`<li>${x.t} ${x.on?'<span class="pos">✓ уже так</span>':x.act==='tf'?`<button class="btn" type="button" data-tune="${i}">Перейти на нього</button>`:x.act==='off'?`<button class="btn" type="button" data-tune="${i}">Вимкнути</button>`:`<button class="btn primary" type="button" data-tune="${i}">Увімкнути</button>`}</li>`).join('');
+  const C=(L,cls)=>L.map(x=>`<button class="sc-coin" type="button" data-open="${esc(x.k)}">${esc(coinName(x.k))}</button> <small class="${cls}">${fmt(x.a.wr*100,0)}% із ${x.a.n}</small>${cls==='neg'?` <button class="ib" type="button" data-mute="${esc(x.k)}">${SFMUTE.includes(x.k)?'🔔 повернути сповіщення':'🔕 без сповіщень'}</button>`:''}`).join(' · ');
+  box.innerHTML=`<div class="tune"><span class="lbl">🧠 Автопідлаштування · ${t.n} оцінених сигналів за 60 днів, загалом ${fmt(t.base.wr*100,0)}%</span>${tips?`<ul>${tips}</ul>`:'<p>Поточні налаштування вже близькі до найкращих.</p>'}
+    ${t.best&&t.best.length?`<p>Найкраще працюють сигнали: ${C(t.best,'pos')}</p>`:''}${t.worst&&t.worst.length?`<p>Найчастіше помиляються: ${C(t.worst,'neg')}</p>`:''}</div>`;
+  box.onclick=e=>{const b=e.target.closest('[data-tune]');if(b){const x=t.tips[+b.dataset.tune];if(x.act==='tf'){const k=$('#iv').querySelector(`button[data-k="${x.tf}"]`);if(k)k.click()}else{SF.on=true;SF[x.key]=x.act!=='off';sfSave();['sfOn','sfTf2','sfRisk','sfMacro'].forEach(i=>{const el=$('#'+i);if(el)el.checked=!!SF[{sfOn:'on',sfTf2:'tf2',sfRisk:'risk',sfMacro:'macro'}[i]]})}renderTune();return}
+    const m=e.target.closest('[data-mute]');if(m){const k=m.dataset.mute;SFMUTE=SFMUTE.includes(k)?SFMUTE.filter(x=>x!==k):[...SFMUTE,k];lsSet('tt-sfmute',SFMUTE);renderTune()}}}
+{const _rs=renderSig;renderSig=function(){_rs();try{renderTune()}catch(e){}}}
+
+/* ================= 7. ОХОЛОДЖЕННЯ ПІСЛЯ СЕРІЇ ЗБИТКІВ ================= */
+var COOL=Object.assign({on:true,n:3,min:60,skip:0},lsGet('tt-cool',{}));
+function coolState(){if(!COOL.on)return null;const T=JR.map(t=>({t:t.t,p:jrPnl(t)})).filter(t=>t.p!=null).sort((a,b)=>a.t-b.t);let st=0;for(let i=T.length-1;i>=0&&T[i].p<0;i--)st++;
+  if(st<COOL.n)return null;const last=T[T.length-1],until=last.t+COOL.min*60000;if(Date.now()>=until||COOL.skip===last.t)return null;return{st,until,last:last.t}}
+function coolTick(){const c=coolState();document.body.classList.toggle('cooling',!!c);let b=$('#coolBanner');
+  if(!c){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='coolBanner';b.className='notice cool-banner';const call=$('#call');call.parentNode.insertBefore(b,call)}
+  const left=Math.max(0,c.until-Date.now()),mm=Math.floor(left/60000),ss=Math.floor(left%60000/1000);b.hidden=false;
+  b.innerHTML=`🧊 <b>Охолодження: ${c.st} мінуси поспіль.</b> Сигнали приглушено ще <b class="mono">${mm}:${String(ss).padStart(2,'0')}</b>. Встаньте, пройдіться, випийте води — найдорожчі угоди робляться на емоціях. <button class="btn" type="button" id="coolSkip">${b.dataset.c==='1'?'Точно зняти?':'Зняти охолодження'}</button>`;
+  $('#coolSkip').onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';coolTick();setTimeout(()=>{b.dataset.c='';coolTick()},4000);return}COOL.skip=c.last;lsSet('tt-cool',COOL);b.dataset.c='';coolTick()};
+  if(COOL.noted!==c.last){COOL.noted=c.last;lsSet('tt-cool',COOL);notify(`Охолодження: ${c.st} мінуси поспіль. Сигнали приглушено на ${COOL.min} хв.`,'loss','rules')}}
+{const _n=sigNotifyOk;sigNotifyOk=function(id,dir,htf){if(dir&&(coolState()||SFMUTE.includes(id)))return false;return _n(id,dir,htf)}}
+{const _l=sigListNotify;sigListNotify=async function(k,dir,text){if(coolState()||SFMUTE.includes(k))return;return _l(k,dir,text)}}
+
+/* ================= 5. НАГЛЯД ЗА ПОЗИЦІЯМИ ================= */
+var PW=Object.assign({on:true,maxRisk:5,first:{},sent:{}},lsGet('tt-pw',{}));
+function pwSave(){lsSet('tt-pw',PW)}
+function pwCheck(){if(!PW.on||!POS.keys||!POS.keys.set)return;const now=Date.now(),P=POS.list.filter(p=>+p.size>0),alive=new Set(),warn=[];
+  const once=(k,ms,msg)=>{if(now-(PW.sent[k]||0)<ms)return;PW.sent[k]=now;notify(msg,'loss','rules')};let risk=0,unknown=0;
+  P.forEach(p=>{const k=(p._accId||'')+'|'+p.symbol+'|'+p.side;alive.add(k);const nm=coinName(p.symbol)+(p._acc&&(POS.keys.accounts||[]).length>1?` (${p._acc})`:''),sl=+p.stopLoss,mk=+p.markPrice,liq=+p.liqPrice,en=+p.avgPrice,sz=+p.size;
+    if(!sl){PW.first[k]=PW.first[k]||now;const m=(now-PW.first[k])/60000;if(m>=5){warn.push(`${nm}: без стопу вже ${Math.round(m)} хв`);once('nos'+k,30*60000,`⚠ ${nm}: позиція без стоп-лосу вже ${Math.round(m)} хв. Поставте стоп у додатку Bybit.`)}unknown++}
+    else{delete PW.first[k];risk+=Math.abs(mk-sl)*sz}
+    if(liq>0&&mk>0){const d=Math.abs(mk/liq-1);if(d<0.10){warn.push(`${nm}: до ліквідації ${fmt(d*100,1)}%`);once('liq'+k,d<0.05?15*60000:60*60000,`⛔ ${nm}: ціна за ${fmt(d*100,1)}% від ліквідації (${fp(liq)}).`)}}});
+  for(const k in PW.first)if(!alive.has(k))delete PW.first[k];for(const k in PW.sent)if(now-PW.sent[k]>86400000)delete PW.sent[k];
+  const eq=POS.wallet?+POS.wallet.totalEquity:0,rp=eq>0?risk/eq*100:null;PW.last={risk,rp,unknown,warn};
+  if(rp!=null&&PW.maxRisk>0&&rp>PW.maxRisk){warn.push(`сумарний ризик до стопів ${fmt(rp,1)}% капіталу (ліміт ${PW.maxRisk}%)`);once('tot',30*60000,`⚠ Сумарний ризик усіх позицій до стопів — ${fmt(rp,1)}% капіталу (${usd(risk)}), більше за ваш ліміт ${PW.maxRisk}%.`)}
+  pwSave();pwRender()}
+function pwRender(){const box=$('#posOut');if(!box||!POS.keys||!POS.keys.set)return;let d=$('#pwBox');if(!d){d=document.createElement('div');d.id='pwBox';box.before(d)}const l=PW.last||{};
+  d.innerHTML=`<div class="pw ${l.warn&&l.warn.length?'bad':''}"><span class="lbl">🛡 Нагляд за позиціями</span> <label class="chk"><input type="checkbox" id="pwOn"${PW.on?' checked':''}> увімкнено</label>
+   <label class="chk">ліміт сумарного ризику <input class="tinput" id="pwMax" type="number" min="0.5" max="50" step="0.5" value="${PW.maxRisk}" style="width:64px">% капіталу</label>
+   <span class="readout">${l.rp!=null?`Зараз ризик до стопів: <b class="${l.rp>PW.maxRisk?'neg':''}">${fmt(l.rp,1)}%</b> (${usd(l.risk)})${l.unknown?` · ${l.unknown} без стопу — ризик не обмежено`:''}`:''}</span>
+   ${l.warn&&l.warn.length?`<ul>${l.warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div>`;
+  $('#pwOn').onchange=e=>{PW.on=e.target.checked;pwSave()};$('#pwMax').onchange=e=>{PW.maxRisk=Math.max(0.5,+e.target.value||5);pwSave();pwCheck()}}
+{const _pl=posLoad;posLoad=async function(){await _pl();try{pwCheck()}catch(e){}}}
+
+/* ================= 6. АВТОЗАПИС УГОД З BYBIT У ЖУРНАЛ ================= */
+var AJ=Object.assign({on:true,at:0},lsGet('tt-autojr',{}));
+async function posImport(silent){const b=$('#posImp');if(!silent&&b){b.disabled=true;b.dataset.o=b.textContent;b.textContent='Імпортую…'}let added=0;const errs=[];
+  try{const have=new Set(JR.map(t=>t.oid).filter(Boolean)),now=Date.now(),A=(POS.keys&&POS.keys.accounts&&POS.keys.accounts.length)?POS.keys.accounts:[{id:'',name:''}];
+    const weeks=silent&&AJ.at?Math.min(4,Math.ceil((now-AJ.at)/(7*86400000))+0):4;
+    for(const a of A){try{for(let w=0;w<Math.max(1,weeks);w++){const end=now-w*7*86400000,start=end-7*86400000+1;let cursor='';
+        for(let pg=0;pg<5;pg++){const q=`category=linear&limit=100&startTime=${start}&endTime=${end}`+(cursor?'&cursor='+encodeURIComponent(cursor):'');
+          const j=await ttApi('/api/bybit?acc='+encodeURIComponent(a.id)+'&path='+encodeURIComponent('/v5/position/closed-pnl')+'&query='+encodeURIComponent(q));if(j.retCode!==0)throw{msg:j.retMsg||j.error};
+          (j.result.list||[]).forEach(x=>{if(have.has(x.orderId))return;have.add(x.orderId);const en=+x.avgEntryPrice,ex=+x.avgExitPrice,pnl=+x.closedPnl;let dir=pnl&&ex!==en?Math.sign(pnl)*Math.sign(ex-en):(x.side==='Sell'?1:-1);
+            JR.push({id:'bb'+x.orderId,oid:x.orderId,t:+x.updatedTime||+x.createdTime,sym:x.symbol,dir,entry:en,exit:ex,size:Math.abs(+x.qty*en),fee:null,pnl,note:'',src:'bybit',acc:a.name||'',lev:x.leverage||'',ask:now-(+x.updatedTime||+x.createdTime)<86400000?1:0});added++});
+          cursor=j.result.nextPageCursor;if(!cursor)break}}}catch(e){errs.push((a.name?a.name+': ':'')+(e.msg||'немає зв\'язку'))}}
+    if(added){jrSave();renderJR()}AJ.at=now;lsSet('tt-autojr',AJ);
+    if(!silent)$('#posMsg').textContent=errs.length?'Не вдалося: '+errs.join('; '):added?`Додано в журнал угод: ${added}.`:'Нових закритих угод немає.';
+    const ask=JR.filter(t=>t.ask&&!t.note).length;if(silent&&added&&ask)notify(`Bybit: ${added} ${added===1?'нова закрита угода':'нові закриті угоди'} в журналі. Додайте нотатку — чому увійшли і що відчували.`,'info','rules');renderAsk()}
+  finally{if(!silent&&b){b.disabled=false;b.textContent=b.dataset.o||'Імпортувати закриті угоди в журнал'}}}
+var EMO=['спокій','впевненість','страх','жадібність','FOMO (боявся пропустити)','азарт','відігрування','нудьга','втома'];
+function renderAsk(){const f=$('#jrForm');if(!f)return;let box=$('#askBox');const L=JR.filter(t=>t.ask&&!t.note).sort((a,b)=>b.t-a.t).slice(0,5);
+  if(!L.length){if(box)box.remove();return}if(!box){box=document.createElement('div');box.id='askBox';box.className='ask-box';f.before(box)}
+  box.innerHTML=`<span class="lbl">📝 Нові угоди з Bybit — кілька слів, поки пам'ятаєте</span>${L.map(t=>{const p=jrPnl(t);return`<form class="ask" data-ask="${esc(t.id)}" autocomplete="off"><div><b>${esc(coinName(t.sym))}</b> <span class="sc-badge ${t.dir>0?'pos':'neg'}">${t.dir>0?'лонг':'шорт'}</span> <b class="${p>=0?'pos':'neg'}">${p>=0?'+':''}${fmt(p,2)} $</b> <small>${new Date(t.t).toLocaleString('uk-UA',{...TZO(),day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${t.acc?' · '+esc(t.acc):''}</small></div>
+    <input class="tinput" name="why" placeholder="Чому увійшли? (напр. пробій рівня, сигнал 1год)" maxlength="200"><select name="emo"><option value="">Що відчували?</option>${EMO.map(e=>`<option>${e}</option>`).join('')}</select><button class="btn primary" type="submit">Зберегти</button><button class="btn" type="button" data-askskip>Пропустити</button></form>`}).join('')}`;
+  box.onsubmit=e=>{e.preventDefault();const f=e.target,t=JR.find(x=>x.id===f.dataset.ask);if(!t)return;const why=f.why.value.trim(),emo=f.emo.value;t.note=[why,emo&&'настрій: '+emo].filter(Boolean).join(' · ')||'—';t.emo=emo||undefined;delete t.ask;jrSave();renderJR();renderAsk()};
+  box.onclick=e=>{const s=e.target.closest('[data-askskip]');if(s){const t=JR.find(x=>x.id===s.closest('form').dataset.ask);if(t){delete t.ask;jrSave();renderAsk()}}}}
+
+/* ================= 8. ВЕЧІРНІЙ ПІДСУМОК ДНЯ ================= */
+var EVN=Object.assign({auto:true,time:'21:00',last:''},lsGet('tt-evening',{}));
+function eveText(){const d0=new Date();d0.setHours(0,0,0,0);const T=JR.filter(t=>t.t>=d0.getTime()).map(t=>({...t,p:jrPnl(t)})).filter(t=>t.p!=null);const sum=T.reduce((a,t)=>a+t.p,0),w=T.filter(t=>t.p>0).length;
+  const S=SIG.log.filter(e=>e.res&&e.res.at>=d0.getTime()),sw=S.filter(sigWin).length;let rs=null,blk=null;try{rs=riskStats();blk=riskBlocked()}catch(e){}
+  const out=['🌙 Підсумок дня · '+new Date().toLocaleDateString('uk-UA',{...TZO(),weekday:'long',day:'numeric',month:'long'})];
+  out.push(T.length?`Угод: ${T.length}, у плюсі ${w}, результат ${sum>=0?'+':''}${fmt(sum,2)} $`:'Угод сьогодні не було.');
+  if(T.length){const best=T.reduce((a,b)=>b.p>a.p?b:a),worst=T.reduce((a,b)=>b.p<a.p?b:a);out.push(`Найкраща: ${coinName(best.sym)} ${best.p>=0?'+':''}${fmt(best.p,2)} $ · найгірша: ${coinName(worst.sym)} ${fmt(worst.p,2)} $`)}
+  if(rs)out.push(blk?`⛔ Ліміт порушено: ${blk.why}`:`✅ Ліміти дотримано (день ${fmt(rs.dpp,1)}% із −${RISK.day}%, угод ${rs.dn}${RISK.trades?' з '+RISK.trades:''})`);
+  const emo=T.filter(t=>t.emo&&!['спокій','впевненість'].includes(t.emo));if(emo.length)out.push(`Емоції в угодах: ${[...new Set(emo.map(t=>t.emo))].join(', ')} — варто перечитати завтра вранці.`);
+  out.push(S.length?`Сигнали, перевірені сьогодні: спрацювало ${sw} з ${S.length} (${fmt(sw/S.length*100,0)}%)`:'Перевірених сигналів сьогодні немає.');
+  try{const c=coolState();if(c)out.push('🧊 Зараз триває охолодження після серії мінусів.')}catch(e){}out.push('Відпочиньте — завтра новий день.');return out.join('\n')}
+function eveTick(){if(!EVN.auto)return;const n=new Date(),key=n.toDateString();if(EVN.last===key)return;const[h,m]=(EVN.time||'21:00').split(':').map(Number),cur=n.getHours()*60+n.getMinutes();if(cur<h*60+m)return;
+  EVN.last=key;lsSet('tt-evening',EVN);if(cur>h*60+m+180)return;try{tgSend(eveText(),true)}catch(e){}}
+{const _mo=mpOpen;mpOpen=function(){_mo();const f=document.querySelector('#ttModal .mp-foot');if(!f)return;const d=document.createElement('div');d.className='mp-foot';
+  d.innerHTML=`<button class="btn" type="button" id="evTg">🌙 Надіслати підсумок дня</button><label class="chk"><input type="checkbox" id="evAuto"> Щовечора надсилати підсумок о</label><input class="tinput" id="evTime" type="time" style="width:110px"><span class="readout" id="evMsg"></span>`;f.after(d);
+  $('#evAuto').checked=EVN.auto;$('#evTime').value=EVN.time;$('#evAuto').onchange=e=>{EVN.auto=e.target.checked;lsSet('tt-evening',EVN)};$('#evTime').onchange=e=>{EVN.time=e.target.value||'21:00';lsSet('tt-evening',EVN)};
+  $('#evTg').onclick=()=>{const ok=tgSend(eveText(),true);$('#evMsg').textContent=ok===false?'Telegram не налаштовано (блок «Сповіщення в Telegram»).':'Надіслано.'}}}
+
+/* ================= 9. МІСЯЧНИЙ ЗВІТ У PDF ================= */
+function pdfFromJpegs(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+  const W=595.28,H=841.89,n=pages.length,obj=i=>{offs[i]=len};add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1);add('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');obj(2);add(`2 0 obj<</Type/Pages/Count ${n}/Kids[${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>endobj\n`);
+  pages.forEach((p,i)=>{const po=3+i*3,co=po+1,io=po+2,cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(po);add(`${po} 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 ${io} 0 R>>>>/Contents ${co} 0 R>>endobj\n`);
+    obj(co);add(`${co} 0 obj<</Length ${cs.length}>>stream\n${cs}\nendstream endobj\n`);
+    obj(io);add(`${io} 0 obj<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.data.length}>>stream\n`);add(p.data);add('\nendstream endobj\n')});
+  const total=3+n*3,xo=len;let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';add(x+`trailer<</Size ${total}/Root 1 0 R>>\nstartxref\n${xo}\n%%EOF`);
+  const out=new Uint8Array(len);let o=0;for(const u of parts){out.set(u,o);o+=u.length}return out}
+function pdfMonthData(y,m){const a=new Date(y,m,1).getTime(),b=new Date(y,m+1,1).getTime();const T=JR.filter(t=>t.t>=a&&t.t<b).map(t=>({...t,p:jrPnl(t)})).sort((p,q)=>p.t-q.t);const D=T.filter(t=>t.p!=null);
+  const days={};D.forEach(t=>{const k=new Date(t.t).getDate();days[k]=(days[k]||0)+t.p});const nw=new Date(),nd=(nw.getFullYear()===y&&nw.getMonth()===m)?nw.getDate():new Date(y,m+1,0).getDate();let c=0;const eq=[],dp=[];for(let d=1;d<=nd;d++){c+=days[d]||0;eq.push(c);dp.push(days[d]||0)}
+  const coins={};D.forEach(t=>{const o=coins[t.sym]||(coins[t.sym]={n:0,w:0,p:0});o.n++;o.p+=t.p;if(t.p>0)o.w++});
+  const dow=[0,0,0,0,0,0,0];D.forEach(t=>{dow[(new Date(t.t).getDay()+6)%7]+=t.p});const W=D.filter(t=>t.p>0),L=D.filter(t=>t.p<0),gw=W.reduce((s,t)=>s+t.p,0),gl=-L.reduce((s,t)=>s+t.p,0);
+  let pk=0,dd=0,cc=0;D.forEach(t=>{cc+=t.p;pk=Math.max(pk,cc);dd=Math.min(dd,cc-pk)});const fees=D.reduce((s,t)=>s+(+t.fee||0),0);
+  const S=SIG.log.filter(e=>e.t>=a&&e.t<b);return{y,m,T,D,eq,dp,coins,dow,W,L,gw,gl,dd,fees,sum:gw-gl,S:sigAgg(S),Sn:S.length}}
+function pdfPages(d){const PW=1240,PH=1754,M=90,pages=[];const mon=new Date(d.y,d.m,1).toLocaleDateString('uk-UA',{month:'long',year:'numeric'});
+  const C={ink:'#16231d',mut:'#61756b',line:'#d6dfda',up:'#16794c',dn:'#c0392b',acc:'#1f5d45',soft:'#eef4f0'};
+  const page=()=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='alphabetic';
+    x.fillStyle=C.acc;x.fillRect(0,0,PW,14);x.font='22px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.mut;x.fillText(`Торговий термінал · звіт за ${mon}`,M,PH-50);x.textAlign='right';x.fillText(`© Власність Дмитра Богатька · сторінка ${pages.length+1}`,PW-M,PH-50);x.textAlign='left';pages.push(cv);return x};
+  const money=v=>(v>=0?'+':'−')+Math.abs(v).toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
+  const chart=(x,X,Y,w,h,vals,kind,title,labels)=>{x.font='600 26px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.ink;x.fillText(title,X,Y-16);x.strokeStyle=C.line;x.lineWidth=1.5;x.strokeRect(X,Y,w,h);
+    const lo=Math.min(0,...vals),hi=Math.max(0,...vals),rg=hi-lo||1,yy=v=>Y+h-12-(v-lo)/rg*(h-24),n=vals.length;x.strokeStyle=C.line;x.beginPath();x.moveTo(X,yy(0));x.lineTo(X+w,yy(0));x.stroke();
+    x.font='18px "IBM Plex Mono", monospace';x.fillStyle=C.mut;x.fillText(money(hi),X+8,Y+24);x.fillText(money(lo),X+8,Y+h-8);
+    if(kind==='line'){x.strokeStyle=C.acc;x.lineWidth=4;x.beginPath();vals.forEach((v,i)=>{const px=X+20+i*(w-40)/Math.max(1,n-1);i?x.lineTo(px,yy(v)):x.moveTo(px,yy(v))});x.stroke()}
+    else{const bw=(w-40)/n;vals.forEach((v,i)=>{x.fillStyle=v>=0?C.up:C.dn;const y0=yy(Math.max(0,v)),y1=yy(Math.min(0,v));x.fillRect(X+20+i*bw+bw*0.15,y0,bw*0.7,Math.max(1,y1-y0))})}
+    if(labels){x.font='17px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.mut;x.textAlign='center';const bw=(w-40)/n;labels.forEach((l,i)=>{if(l)x.fillText(l,X+20+i*bw+bw/2,Y+h+24)});x.textAlign='left'}};
+  let x=page();x.fillStyle=C.ink;x.font='700 52px "IBM Plex Sans", Arial, sans-serif';x.fillText('Звіт за місяць',M,150);x.font='34px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.mut;x.fillText(mon[0].toUpperCase()+mon.slice(1),M,200);
+  const cards=[['Результат',money(d.sum),d.sum>=0?C.up:C.dn],['Угод',String(d.D.length),C.ink],['Вінрейт',d.D.length?Math.round(d.W.length/d.D.length*100)+'%':'—',C.ink],['Профіт-фактор',d.gl>0?(d.gw/d.gl).toFixed(2):d.gw>0?'∞':'—',C.ink],['Найбільша просадка',money(d.dd),C.dn],['Комісії',d.fees?money(-d.fees):'—',C.mut],['Середній виграш',d.W.length?money(d.gw/d.W.length):'—',C.up],['Середній програш',d.L.length?money(-d.gl/d.L.length):'—',C.dn]];
+  cards.forEach(([t,v,c],i)=>{const cx=M+(i%4)*268,cy=250+Math.floor(i/4)*150;x.fillStyle=C.soft;x.fillRect(cx,cy,250,130);x.fillStyle=C.mut;x.font='21px "IBM Plex Sans", Arial, sans-serif';x.fillText(t,cx+18,cy+40);x.fillStyle=c;x.font='600 36px "IBM Plex Sans", Arial, sans-serif';x.fillText(v,cx+18,cy+95)});
+  const nd=d.eq.length,lab=d.eq.map((_,i)=>(i===0||(i+1)%5===0)?String(i+1):'');chart(x,M,640,PW-2*M,380,d.eq,'line','Наростаючий результат за днями',lab);chart(x,M,1130,PW-2*M,330,d.dp,'bar','Результат кожного дня',lab);
+  x=page();const DW=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];chart(x,M,140,PW-2*M,320,d.dow,'bar','Результат за днями тижня',DW);
+  x.font='600 26px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.ink;x.fillText('Монети',M,560);const CE=Object.entries(d.coins).sort((a,b)=>b[1].p-a[1].p).slice(0,16);
+  const row=(y,cols,bold,colr)=>{x.font=(bold?'600 ':'')+'21px "IBM Plex Sans", Arial, sans-serif';cols.forEach(([t,cx,al,c])=>{x.textAlign=al||'left';x.fillStyle=c||colr||C.ink;x.fillText(t,cx,y)});x.textAlign='left'};
+  row(605,[['Монета',M],['Угод',M+430,'right'],['Виграшних',M+640,'right'],['Вінрейт',M+830,'right'],['Результат',PW-M,'right']],true,C.mut);
+  CE.forEach(([k,o],i)=>{const yy=645+i*38;if(i%2===0){x.fillStyle=C.soft;x.fillRect(M-10,yy-27,PW-2*M+20,38)}row(yy,[[coinName(k),M],[String(o.n),M+430,'right'],[String(o.w),M+640,'right'],[Math.round(o.w/o.n*100)+'%',M+830,'right'],[money(o.p),PW-M,'right',o.p>=0?C.up:C.dn]])});
+  let yy=645+CE.length*38+70;x.font='600 26px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.ink;x.fillText('Сигнали терміналу за місяць',M,yy);x.font='22px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.mut;
+  x.fillText(d.S.n?`Записано ${d.Sn}, перевірено ${d.S.n}, спрацювало ${Math.round(d.S.wr*100)}%, у середньому ${(d.S.avg*100>=0?'+':'')+(d.S.avg*100).toFixed(2)}% за добу.`:'Перевірених сигналів за цей місяць немає.',M,yy+40);
+  const emo={};d.D.forEach(t=>{if(t.emo){const o=emo[t.emo]||(emo[t.emo]={n:0,p:0});o.n++;o.p+=t.p}});const EE=Object.entries(emo);if(EE.length){x.fillText('Емоції та результат: '+EE.map(([k,o])=>`${k} — ${o.n} угод, ${money(o.p)}`).join('; '),M,yy+80,PW-2*M)}
+  if(d.T.length){const per=34;for(let s=0;s<d.T.length;s+=per){x=page();x.font='600 26px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.ink;x.fillText(`Угоди ${s+1}–${Math.min(d.T.length,s+per)} з ${d.T.length}`,M,110);
+      row(160,[['Дата',M],['Монета',M+230],['Напрям',M+420],['Вхід',M+640,'right'],['Вихід',M+820,'right'],['Результат',PW-M,'right']],true,C.mut);
+      d.T.slice(s,s+per).forEach((t,i)=>{const y2=200+i*40;if(i%2===0){x.fillStyle=C.soft;x.fillRect(M-10,y2-28,PW-2*M+20,40)}row(y2,[[new Date(t.t).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),M],[coinName(t.sym),M+230],[t.dir>0?'Лонг':'Шорт',M+420,'left',t.dir>0?C.up:C.dn],[t.entry?fp(+t.entry):'—',M+640,'right'],[t.exit?fp(+t.exit):'—',M+820,'right'],[t.p!=null?money(t.p):'—',PW-M,'right',t.p>=0?C.up:C.dn]]);
+        if(t.note){x.font='16px "IBM Plex Sans", Arial, sans-serif';x.fillStyle=C.mut}})}}
+  return pages}
+async function pdfMonth(off){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-off,1);const data=pdfMonthData(d.getFullYear(),d.getMonth());const pages=pdfPages(data);
+  const J=pages.map(cv=>{const s=atob(cv.toDataURL('image/jpeg',0.9).split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return{w:cv.width,h:cv.height,data:u}});
+  const p=v=>String(v).padStart(2,'0');return saveBin(`звіт-${d.getFullYear()}-${p(d.getMonth()+1)}.pdf`,pdfFromJpegs(J),'application/pdf')}
+function initPdf(){const x=$('#jrXlsx');if(!x)return;const w=document.createElement('span');w.className='pdf-pick';w.innerHTML='<select id="pdfMon" aria-label="Місяць звіту"><option value="0">цей місяць</option><option value="1">минулий місяць</option><option value="2">2 місяці тому</option></select><button class="btn" type="button" id="pdfBtn">PDF-звіт</button>';x.after(w);
+  $('#pdfBtn').onclick=async()=>{const b=$('#pdfBtn');b.disabled=true;b.textContent='Готую…';try{await document.fonts.ready;const ok=await pdfMonth(+$('#pdfMon').value);b.textContent=ok?'Збережено ✓':'Не вдалося'}catch(e){b.textContent='Помилка'}setTimeout(()=>{b.disabled=false;b.textContent='PDF-звіт'},2500)}}
+
+/* ================= 10. ВІДЖЕТ НА ТЕЛЕФОНІ (Android) ================= */
+function widgetPush(){if(!window.AndroidWidget||!AndroidWidget.save)return;try{const S=Object.entries(state.scan).filter(([k,s])=>s&&s.dir&&s.score!=null&&!k.includes(':')).sort((a,b)=>Math.abs(b[1].score)-Math.abs(a[1].score)).slice(0,3);
+  const m=MOOD.d&&Date.now()-MOOD.at<3*3600000?`Ринок: ${MOOD.d.label||''} (${MOOD.d.score>0?'+':''}${Math.round(MOOD.d.score)})`:'';
+  AndroidWidget.save(JSON.stringify({mood:m,signals:S.length?S.map(([k,s])=>`${s.dir>0?'🟢 Лонг':'🔴 Шорт'} ${coinName(k)} ${Math.round(Math.abs(s.score)*100)}%`).join('\n'):'Сильних сигналів зараз немає'}))}catch(e){}}
+
+/* ================= 11. ГОЛОСОВІ КОМАНДИ ================= */
+{const _ve=voiceExec;voiceExec=function(raw){const s=raw.toLowerCase();
+  const go=sel=>{const el=document.querySelector(sel);if(!el)return;const d=el.closest('details');if(d)d.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})};
+  if(/ранков|план на день/.test(s)){mpOpen();return'ранковий план'}if(/вечірн|підсумок/.test(s)){const ok=tgSend(eveText(),true);return ok===false?'Telegram не налаштовано':'підсумок надіслано'}
+  if(/екскурс|довідк|допомог/.test(s)){tourStart();return'екскурсія'}if(/статистик/.test(s)){go('#sigPanel');return'статистика сигналів'}
+  if(/позиці/.test(s)){go('#posPanel');return'позиції'}if(/журнал/.test(s)){go('#jrPanel');return'журнал'}if(/календар|поді/.test(s)){go('#evPanel');return'календар подій'}
+  if(/світл/.test(s)){themeSet('light');return'світла тема'}if(/темн|нічн/.test(s)){themeSet(/нічн/.test(s)?'dim':'green');return'темна тема'}
+  if(/звіт|pdf|пдф/.test(s)){pdfMonth(/минул/.test(s)?1:0);return'PDF-звіт'}if(/excel|ексел/.test(s)){jrExcel();return'Excel'}
+  if(/ліквідац/.test(s)){IND.lz=!IND.lz;try{localStorage.setItem('tt-ind',JSON.stringify(IND))}catch(e){}renderIndBtns();draw();return'зони ліквідацій '+(IND.lz?'увімкнено':'вимкнено')}
+  return _ve(raw)};
+  const b=$('#vcBtn');if(b)b.title='Голос: «ефір чотири години», «ранковий план», «вечірній підсумок», «статистика», «позиції», «журнал», «світла тема», «темна тема», «звіт за минулий місяць», «екскурсія», «постав рівень 65 тисяч»'}
+
+/* ================= 12. ТЕМНА / СВІТЛА ТЕМА ================= */
+function themeSet(v){const s=$('#skinSel');if(!s)return;s.value=v;s.dispatchEvent(new Event('change'));themeBtn()}
+function themeNow(){try{const v=localStorage.getItem('tt-skin')||'green';if(v==='auto-day'||v==='auto-night')return document.documentElement.getAttribute('data-skin')==='light'?'light':'dark';return v==='light'?'light':'dark'}catch(e){return'dark'}}
+function themeBtn(){const b=$('#themeBtn');if(b){const l=themeNow()==='light';b.textContent=l?'🌙':'☀';b.title=l?'Темна тема':'Світла тема (зручно вдень)'}}
+function dayAuto(){try{if(localStorage.getItem('tt-skin')!=='auto-day')return}catch(e){return}const h=+new Date().toLocaleString('en-GB',{...TZO(),hour:'2-digit',hour12:false}).replace(/\D/g,'')%24,day=h>=7&&h<19;
+  const want=day?'light':null,cur=document.documentElement.getAttribute('data-skin');if(want!==cur){if(want)document.documentElement.setAttribute('data-skin',want);else document.documentElement.removeAttribute('data-skin');try{draw();gridDrawAll()}catch(e){}}themeBtn()}
+function initTheme(){const s=$('#skinSel');if(s&&!s.querySelector('[value="auto-day"]')){s.insertAdjacentHTML('beforeend','<option value="auto-day">Авто: світлий удень (7:00–19:00), темний увечері</option>');try{if(localStorage.getItem('tt-skin')==='auto-day')s.value='auto-day'}catch(e){}
+    s.addEventListener('change',()=>{if(s.value==='auto-day'){dayAuto()}themeBtn()})}
+  const row=document.querySelector('header > div');if(row&&!$('#themeBtn')){const b=document.createElement('button');b.className='btn';b.type='button';b.id='themeBtn';b.setAttribute('aria-label','Перемкнути світлу або темну тему');b.onclick=()=>themeSet(themeNow()==='light'?'green':'light');($('#tourBtn')||row.querySelector('h1')).after(b)}
+  dayAuto();themeBtn();setInterval(dayAuto,5*60000)}
+
+/* ================= ЗАПУСК v2.9 ================= */
+function initV29(){try{initTheme()}catch(e){console.error(e)}try{initPdf()}catch(e){console.error(e)}try{renderAsk()}catch(e){}try{renderTune()}catch(e){}
+  {const _rj=renderJR;renderJR=function(){_rj.apply(this,arguments);try{renderAsk()}catch(e){}try{coolTick()}catch(e){}}}
+  const sf=document.querySelector('#sigPanel .sf-box');if(sf&&!$('#coolOn')){const l=document.createElement('label');l.className='chk';l.innerHTML=`<input type="checkbox" id="coolOn"> Охолодження: після <input class="tinput" id="coolN" type="number" min="2" max="10" style="width:56px"> мінусів поспіль приглушувати сигнали на <input class="tinput" id="coolM" type="number" min="10" max="480" step="10" style="width:68px"> хв`;sf.appendChild(l);
+    const m=document.createElement('label');m.className='chk';m.innerHTML='<input type="checkbox" id="mtfOn"> Показувати на картках сигнали ще двох старших таймфреймів';sf.appendChild(m);
+    $('#coolOn').checked=COOL.on;$('#coolN').value=COOL.n;$('#coolM').value=COOL.min;$('#coolOn').onchange=e=>{COOL.on=e.target.checked;lsSet('tt-cool',COOL);coolTick()};$('#coolN').onchange=e=>{COOL.n=Math.max(2,+e.target.value||3);lsSet('tt-cool',COOL);coolTick()};$('#coolM').onchange=e=>{COOL.min=Math.max(10,+e.target.value||60);lsSet('tt-cool',COOL);coolTick()};
+    $('#mtfOn').checked=MTV.on;$('#mtfOn').onchange=e=>{MTV.on=e.target.checked;lsSet('tt-mtf',MTV.on);renderWatch();renderCall()}}
+  coolTick();setInterval(coolTick,1000);setInterval(eveTick,60000);setTimeout(eveTick,25000);
+  if(TT){setTimeout(()=>{if(AJ.on&&POS.keys&&POS.keys.set)posImport(true)},40000);setInterval(()=>{if(AJ.on&&POS.keys&&POS.keys.set)posImport(true)},3600000);const pi=$('#posImp');if(pi&&!$('#ajOn')){const l=document.createElement('label');l.className='chk';l.innerHTML='<input type="checkbox" id="ajOn"> Записувати закриті угоди в журнал автоматично (щогодини)';pi.parentNode.after(l);$('#ajOn').checked=AJ.on;$('#ajOn').onchange=e=>{AJ.on=e.target.checked;lsSet('tt-autojr',AJ)}}}
+  if(window.AndroidWidget){setTimeout(widgetPush,15000);setInterval(widgetPush,5*60000)}}
+initV29();
 
 load();
 if(document.fonts)document.fonts.ready.then(draw);

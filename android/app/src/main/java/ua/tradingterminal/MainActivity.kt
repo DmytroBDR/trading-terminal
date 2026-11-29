@@ -59,6 +59,7 @@ class MainActivity : Activity() {
         }
 
         web.addJavascriptInterface(NetBridge(web), "AndroidNet")
+        web.addJavascriptInterface(WidgetBridge(applicationContext), "AndroidWidget")
 
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState)

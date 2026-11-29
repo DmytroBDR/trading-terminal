@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Торговий термінал</string>
+    <string name="widget_name">Термінал: настрій і сигнали</string>
+    <string name="widget_desc">Настрій ринку Bybit і 3 найсильніші сигнали</string>
 </resources>
