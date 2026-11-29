@@ -395,6 +395,37 @@ body.dense2{font-size:12px}body.dense2 .panel{padding:8px 9px}body.dense2 .wrap{
 .rkc{display:grid;gap:3px;border-top:1px dashed var(--line);padding-top:5px;margin-top:1px}.rkc-l{font:600 11px var(--f-body);letter-spacing:.02em}
 .rkc-g{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}.rkc-g span{display:flex;justify-content:space-between;gap:4px;font-size:10.5px;color:var(--muted);min-width:0}.rkc-g b{font:500 10.5px var(--f-mono);color:var(--ink);white-space:nowrap}.rkc-g i{font-style:normal}
 body.dense2 .rkc-g{display:none}
+
+/* v2.8 */
+.hlp{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 12px/1 "IBM Plex Sans",sans-serif;cursor:pointer;vertical-align:middle;flex:0 0 auto;padding:0}
+.hlp:hover,.hlp:focus-visible{color:var(--accent);border-color:var(--accent)}
+.hlp-pop{position:fixed;z-index:9000;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13.5px;line-height:1.5}
+.hlp-pop p{margin:6px 0 10px}
+.tt-modal{position:fixed;inset:0;z-index:8500;background:rgba(0,0,0,.55);display:grid;place-items:start center;overflow:auto;padding:4vh max(12px,env(safe-area-inset-left,0px)) 4vh max(12px,env(safe-area-inset-right,0px))}
+.tt-mbox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(1100px,100%);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.tt-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.tt-mhead h2{margin:0}.tt-mbody{padding:16px 18px}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.mp-grid section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.mp-grid h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mp-grid ul{margin:0;padding-left:18px;display:grid;gap:4px}.mp-grid p{margin:4px 0}.mp-big{font-size:20px;font-weight:600}
+.mp-wide{grid-column:1/-1}.mp-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#tourOv{position:fixed;inset:0;z-index:8800;pointer-events:none}
+#tourOv[hidden]{display:none}
+.tour-ring{position:fixed;border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);transition:all .25s;pointer-events:none}
+.tour-box{position:fixed;pointer-events:auto;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.4);font-size:14px;line-height:1.5}
+.tour-box small{color:var(--muted)}.tour-box b{display:block;font-size:16px;margin:2px 0}.tour-box p{margin:6px 0 12px}
+.sf-box{display:grid;gap:4px;margin:10px 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+.sf-chip{margin-top:6px;font-size:11.5px;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-note{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:13px;border:1px solid var(--line)}
+.sf-note.ok{color:var(--up)}.sf-note.bad{color:var(--warn);border-color:var(--warn)}
+.acc-list{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acc-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.acc-chip .ib{padding:2px 7px;min-width:0}
+.rkc-m{display:none;align-items:center;gap:5px;margin-top:6px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rkc-m i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+@media (max-width:760px){.rkc{display:none}.rkc-m{display:flex}#mpBtn,#tourBtn{padding:6px 10px}}
+body.dense2 .rkc-m{display:none}
 </style>
 
 <div class="owner" aria-label="Власник">© Власність Дмитра Богатька</div>
@@ -1151,7 +1182,7 @@ function renderWatchNow(){wlLast=Date.now();const box=$('#wl');const all=wlKeys(
   box.querySelectorAll('.rm').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.rm;if(id.startsWith('cdc:')){CDW=CDW.filter(x=>'cdc:'+x!==id);saveCD()}else if(id.startsWith('cg:')){CGW=CGW.filter(c=>'cg:'+c.id!==id);saveCG()}else{WATCH=WATCH.filter(x=>x!==id);saveWatch()}delete state.scan[id];rebuildSelect();if(state.sym===id)choose(watchKeys()[0]||'demo');else renderWatch()})}
 function renderLog(){$('#log').innerHTML=state.log.length?state.log.slice(0,8).map(e=>`<div><span>${e.time}</span><span>${e.from} → <b class="${e.dir>0?'pos':e.dir<0?'neg':''}">${e.to}</b></span><span class="mono">${fp(e.px)}</span></div>`).join(''):'<div class="muted">Поки без змін.</div>'}
 function trackChange(){const c=state.call,key=state.sym+state.iv+state.side;const w=d=>d>0?'Лонг':d<0?'Шорт':'Чекати';
-  if(state.lastCall&&state.lastCall.key===key&&state.lastCall.dir!==c.dir){state.log.unshift({time:new Date().toLocaleTimeString('uk-UA',{...TZO(),hour:'2-digit',minute:'2-digit'}),from:w(state.lastCall.dir),to:w(c.dir),dir:c.dir,px:c.entry});renderLog();notify(`${curSym().label}: сигнал ${w(state.lastCall.dir)} → ${w(c.dir)}`,c.dir>0?'long':c.dir<0?'short':'flat')}
+  if(state.lastCall&&state.lastCall.key===key&&state.lastCall.dir!==c.dir){state.log.unshift({time:new Date().toLocaleTimeString('uk-UA',{...TZO(),hour:'2-digit',minute:'2-digit'}),from:w(state.lastCall.dir),to:w(c.dir),dir:c.dir,px:c.entry});renderLog();try{if(typeof sigRec==='function')sigRec('chart',state.sym,state.iv,c.dir,c.entry,c.htf)}catch(e){}if(typeof sigNotifyOk!=='function'||sigNotifyOk(state.sym,c.dir,c.htf))notify(`${curSym().label}: сигнал ${w(state.lastCall.dir)} → ${w(c.dir)}`,c.dir>0?'long':c.dir<0?'short':'flat')}
   state.lastCall={key,dir:c.dir}}
 function renderQuote(){const C=state.candles,L=C[C.length-1],P=C[C.length-2];$('#symName').textContent=curSym().label+' · '+curIv().l;$('#lastPx').textContent=fp(L.c);
   const d24=C.cg24!=null&&isFinite(C.cg24);const ch=d24?C.cg24:(P?L.c/P.c-1:0);const el=$('#lastChg');el.textContent=pct(ch,2)+(d24?' за 24 год':' за свічку');el.className='mono '+(ch>=0?'pos':'neg')}
@@ -1407,7 +1438,7 @@ async function scanCore(k){const sym=symFor(k),b=baseOf(k);let C=null,via=sym.sr
   const used=via===sym.src?sym:altSources(b).find(x=>x.src===via);const H=await withTimeout(fetchHTF(used),20000).catch(()=>null);
   const a=analyze(C,C.length-1,H),n=C.length;return{px:C[n-1].c,chg:C.cg24!=null?C.cg24:C[n-1].c/C[n-2].c-1,dir:a.call.dir,score:a.call.score,via}}
 async function scanKey(k){const prev=state.scan[k]||{};state.scan[k]=Object.assign({},prev,{loading:true});renderWatch();let last=null;
-  for(let att=0;att<3;att++){try{const r=await withTimeout(scanCore(k),45000);if(!watchKeys().includes(k))return;if(prev.dir!=null&&r.dir!==prev.dir&&r.dir!==0&&k!==state.sym&&listSoundOk())notify(`${keyLabel(k).replace(/<[^>]+>/g,'')}: новий сигнал ${r.dir>0?'Лонг':'Шорт'}`,r.dir);state.scan[k]=Object.assign({},r,{t:Date.now(),err:null,loading:false});renderWatch();return}
+  for(let att=0;att<3;att++){try{const r=await withTimeout(scanCore(k),45000);if(!watchKeys().includes(k))return;if(prev.dir!=null&&r.dir!==prev.dir&&r.dir!==0){try{if(typeof sigRec==='function')sigRec('list',k,state.iv,r.dir,r.px)}catch(e){}if(k!==state.sym&&listSoundOk()){const _m=`${keyLabel(k).replace(/<[^>]+>/g,'')}: новий сигнал ${r.dir>0?'Лонг':'Шорт'}`;if(typeof sigListNotify==='function')sigListNotify(k,r.dir,_m);else notify(_m,r.dir)}}state.scan[k]=Object.assign({},r,{t:Date.now(),err:null,loading:false});renderWatch();return}
     catch(e){last=e;if(e&&(BRIDGE_ERR.includes(e.code)||e.code==='server_not_connected'||e.code==='nodata'||e.code==='site'))break;await sleep(1500*(att+1)+Math.random()*1000)}}
   if(!watchKeys().includes(k))return;state.scan[k]=Object.assign({},prev,{err:scanShort(last),loading:false});renderWatch()}
 async function scanList(){if(state.scanning)return;state.scanning=true;state.scanStart=Date.now();renderWatch();
@@ -3100,6 +3131,338 @@ function riskHtml(id,s){const r=rkPick(id);if(!r&&s.to==null)return'';const lv=r
     ${lv!=null?`<span class="rkc-l" style="color:var(--${C[lv]})">⚠ Ризик: ${L[lv]}</span>`:''}
     <div class="rkc-g">${r?`<span>Рух свічки ${tl}<b>±${P(r.atrp)}</b></span><span>Макс. ривок<b><i class="pos">+${P(r.up)}</i> / <i class="neg">−${P(r.dn)}</i></b></span>`:''}
     ${s.rng!=null?`<span>Розмах за 24 год<b>${P(s.rng)}</b></span>`:''}${s.to!=null?`<span>Ліквідність<b class="${s.to<5e6?'neg':''}">${liq}</b></span><span>Обіг 24 год<b>${usd(s.to)}</b></span>`:''}${s.spr!=null?`<span>Спред<b class="${s.spr>0.001?'neg':''}">${fmt(s.spr*100,s.spr<0.0001?3:2)}%</b></span>`:''}</div></div>`}
+/* ================= v2.8 · СПІЛЬНЕ: вікно поверх сторінки ================= */
+function ttModal(title,html,opts={}){ttModalClose();const ov=document.createElement('div');ov.className='tt-modal';ov.id='ttModal';
+  ov.innerHTML=`<div class="tt-mbox" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="tt-mhead"><h2>${esc(title)}</h2><button class="ib" type="button" data-mclose aria-label="Закрити">✕</button></div><div class="tt-mbody">${html}</div></div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-mclose]'))ttModalClose()});document.body.appendChild(ov);document.body.classList.add('tt-modal-on');
+  const f=ov.querySelector('[data-mclose]');try{f.focus()}catch(e){}if(opts.onOpen)try{opts.onOpen(ov)}catch(e){}return ov}
+function ttModalClose(){const m=$('#ttModal');if(m)m.remove();document.body.classList.remove('tt-modal-on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ttModalClose();hlpClose();if(TOUR.on)tourEnd()}});
+
+/* ================= 1. ДОВІДКА: «?» біля кожного блоку + екскурсія ================= */
+var HELP={
+ 'Звук, час і вигляд':'Тут вмикаються звуки для Лонгу, Шорту й виходу, гучність, ваш часовий пояс для графіка і тема оформлення (темно-зелена, нічна тощо). Нічого з цього не впливає на самі сигнали — лише на те, як ви їх бачите й чуєте.',
+ 'Як користуватися програмою':'Коротка інструкція «з чого почати». Якщо ви тут уперше — натисніть угорі «❓ Екскурсія», термінал сам покаже головні місця.',
+ 'Кілька графіків':'Сітка з 2–12 маленьких графіків на одному екрані. Оберіть розкладку й монету в кожній клітинці. Кнопка «На весь екран» відкриває сітку окремо — зручно на широкому моніторі. Клацніть по графіку в сітці, щоб відкрити його великим.',
+ 'Настрій ринку':'Загальна «погода» на ринку: чи більшість монет росте, наскільки сильно хитає ціну, чи натовп зараз масово в лонгах. Якщо ввімкнено «Підлаштовувати сигнали», то проти настрою ринку сигнал має бути сильнішим, а розмір угоди — меншим.',
+ 'Що зараз рухається':'Сканер шукає монети, які прямо зараз різко рухаються: сплеск обсягу, пробій максимуму чи мінімуму, великий рух за кілька хвилин. Це підказка, куди подивитися, а не готовий сигнал на вхід.',
+ 'Мої монети':'Ваш список монет (до 1000). На кожній картці: поточний сигнал (Лонг / Шорт / Чекати), сила сигналу, зміна за добу і блок ризику — наскільки монету «хитає» і чи легко її купити-продати. Клацніть картку, щоб відкрити графік.',
+ 'symName':'Головний графік. Колесо миші — масштаб, затисніть і тягніть — прокрутка. Зелені й червоні мітки — входи сигналу, лінії — стоп і ціль. Вгорі — інструменти малювання і калькулятор угоди «📐 Угода».',
+ 'Огляд ринку':'Найважливіші цифри по вибраній монеті: обіг, фандинг, відкритий інтерес, книга ордерів. Допомагає зрозуміти, хто зараз сильніший — покупці чи продавці.',
+ 'Розмір позиції та стоп':'Калькулятор: скільки монет брати, щоб при спрацюванні стопу втратити не більше заданого відсотка капіталу. Введіть капітал, ризик у %, вхід і стоп — термінал порахує розмір і маржу з плечем.',
+ 'Мої позиції на Bybit':'Ваші відкриті позиції й баланс з Bybit — тільки перегляд. Можна підключити основний акаунт і субакаунти (кожен своїм ключем «лише читання»). Термінал не може торгувати чи виводити гроші.',
+ 'Паперова торгівля':'Тренування без ризику: віртуальні гроші, але живі ціни Bybit і реальні комісії. Добре, щоб перевірити стратегію перед справжньою торгівлею.',
+ 'Перевірка на історії':'Бектест: як сигнал працював би на минулих даних цієї монети. Показує прибуток, кількість угод, просадку. Минуле не гарантує майбутнього, але показує, чи має стратегія сенс.',
+ 'Підбір налаштувань для монети':'Оптимізатор шукає найкращі параметри стратегії саме для цієї монети на історії й перевіряє їх на «свіжому» шматку даних, щоб уникнути підгонки.',
+ 'Журнал угод':'Записуйте кожну угоду (або імпортуйте з Bybit). Термінал рахує вінрейт, прибуток, серії й підказує, де ви найчастіше помиляєтесь. Звідси ж — вивантаження в Excel з графіками.',
+ 'Стратегії: як працюють, параметри, перевірка на історії':'Пояснення кожної стратегії простими словами і їхні параметри. Можна перевірити кожну окремо.',
+ 'Порівняння на цих даних':'Таблиця: як кожна стратегія відпрацювала на завантажених свічках. Допомагає побачити, яка з них краще підходить цій монеті зараз.',
+ 'Як користуватися сигналом':'Сигнал — це підказка, а не наказ. Входьте лише за планом: є вхід, стоп і ціль; ризик не більше 1–2% капіталу; не торгуйте проти сильного настрою ринку й перед важливими новинами.',
+ 'Програма для Windows':'Версія програми й оновлення. Оновлення встановлюються автоматично: програма сама завантажить нову версію, перевірить її і перезапуститься — нічого не треба скачувати вручну.',
+ 'Сповіщення в Telegram':'Сигнали, угоди, нагадування й ранковий план можуть приходити вам у Telegram. Потрібен власний бот — інструкція тут же, токен зберігається лише на цьому пристрої.',
+ 'Мої дані':'Усе, що ви зберегли (монети, журнал, малюнки, налаштування), лишається в програмі. Тут можна зробити копію у файл і відновити її, або синхронізувати з телефоном через GitHub.',
+ 'Додаткові налаштування':'Тонкі налаштування для досвідчених: поріг входу, швидкість оновлення та інше. Якщо не впевнені — краще не змінювати.',
+ 'Додаткові сигнали':'Розбіжності, патерни й інші підказки на графіку. Вони не змінюють основний сигнал, а лише показують додаткові аргументи «за» чи «проти».',
+ 'Гарячі клавіші':'Клавіші для швидкої роботи: перемикання монет, таймфреймів, режимів. Повний список — у цьому блоці.',
+ 'Профіль ризику':'Ваші ліміти: максимальний мінус за день і за тиждень, максимум угод за день. Коли ліміт досягнуто, термінал попередить і може приховати сигнали до завтра — щоб не «відігруватися».',
+ 'Карта кореляцій':'Які монети рухаються разом. Якщо відкрити 5 лонгів на монети, що ходять як одна, — це насправді одна велика угода з п’ятикратним ризиком.',
+ 'Сезонність':'Як монета в середньому поводилася в різні години доби й дні тижня. Підказує, коли зазвичай найбільше руху.',
+ 'Календар подій':'Важливі події: рішення ФРС (FOMC), інфляція США (CPI), лістинги й техроботи Bybit і ваші власні нагадування. Перед такими подіями ціну часто сильно смикає.',
+ 'Статистика сигналів':'Термінал запам’ятовує кожен новий сигнал і через добу перевіряє, чи він спрацював: дійшла ціна до цілі (2 типові свічки) раніше за стоп (1 свічка) чи ні. Так видно, яким сигналам — і яким фільтрам — варто довіряти.',
+ 'Ранковий план':'Усе на один екран перед початком дня: настрій ринку, події сьогодні, найсильніші монети, ваші ліміти й нагадування з журналу.'
+};
+function hlpKey(h){if(!h)return null;if(h.id==='symName')return'symName';const t=(h.firstChild&&h.firstChild.nodeType===3?h.firstChild.textContent:h.textContent).trim();return HELP[t]?t:null}
+function hlpAttach(root=document){root.querySelectorAll('.panel h2, section h2').forEach(h=>{if(h.dataset.hlp)return;const k=hlpKey(h);if(!k)return;h.dataset.hlp='1';
+  const b=document.createElement('button');b.type='button';b.className='hlp';b.textContent='?';b.dataset.help=k;b.setAttribute('aria-label','Пояснення: '+(k==='symName'?'графік':k));b.title='Що це і як цим користуватися';h.after(b)})}
+function hlpOpen(btn){hlpClose();const k=btn.dataset.help,t=HELP[k];if(!t)return;const p=document.createElement('div');p.className='hlp-pop';p.id='hlpPop';p.setAttribute('role','dialog');
+  p.innerHTML=`<b>${esc(k==='symName'?'Графік':k)}</b><p>${esc(t)}</p><div class="add"><button class="btn" type="button" data-hclose>Зрозуміло</button><button class="btn" type="button" data-htour>Екскурсія по програмі</button></div>`;
+  document.body.appendChild(p);const r=btn.getBoundingClientRect(),w=Math.min(360,innerWidth-24);p.style.width=w+'px';
+  let x=Math.min(Math.max(12,r.left-20),innerWidth-w-12),y=r.bottom+8;if(y+p.offsetHeight>innerHeight-8)y=Math.max(8,r.top-p.offsetHeight-8);p.style.left=x+'px';p.style.top=y+'px';
+  p.addEventListener('click',e=>{if(e.target.closest('[data-hclose]'))hlpClose();if(e.target.closest('[data-htour]')){hlpClose();tourStart()}})}
+function hlpClose(){const p=$('#hlpPop');if(p)p.remove()}
+document.addEventListener('click',e=>{const b=e.target.closest('.hlp');if(b){e.preventDefault();e.stopPropagation();hlpOpen(b);return}if(!e.target.closest('#hlpPop'))hlpClose()},true);
+
+var TOUR={on:false,i:0,steps:[]};
+function tourSteps(){return[
+  {sel:'header h1',t:'Ласкаво просимо',x:'Це ваш торговий термінал з живими даними Bybit. За хвилину покажу головне. Будь-коли можна натиснути «?» біля блоку — там пояснення простими словами.'},
+  {sel:'#symbol',t:'Монета і таймфрейм',x:'Тут обирається монета і таймфрейм (тривалість однієї свічки). Короткі таймфрейми — для швидкої торгівлі, 1 год і більше — спокійніші.'},
+  {sel:'#chart',t:'Графік',x:'Колесо миші — масштаб, затиснути й тягти — прокрутка. Мітки показують, де сигнал радив входити, лінії — стоп і ціль.'},
+  {sel:'#call',t:'Сигнал',x:'Головна підказка: Лонг, Шорт чи Чекати, з входом, стопом і ціллю у відсотках. Якщо ввімкнено розумні фільтри, тут буде видно, чому сигнал варто пропустити.'},
+  {sel:'#wl',t:'Мої монети',x:'Ваш список монет із сигналами. Під кожною — ризик: наскільки її хитає і чи легко нею торгувати. Клацніть картку, щоб відкрити графік.'},
+  {sel:'#mpBtn',t:'Ранковий план',x:'Одна кнопка вранці: настрій ринку, події дня, найсильніші монети, ваші ліміти й нагадування з журналу. Можна надсилати в Telegram щоранку.'},
+  {sel:'#sigPanel',t:'Статистика сигналів',x:'Термінал запам’ятовує кожен сигнал і через добу перевіряє, чи він спрацював. Тут же вмикаються розумні фільтри.'},
+  {sel:'#jrPanel, #jrForm',t:'Журнал угод',x:'Записуйте угоди — термінал порахує результат і підкаже, де ви помиляєтесь. Звідси ж — вивантаження в Excel з графіками.'},
+  {sel:'#tourBtn',t:'Готово',x:'Екскурсію можна повторити будь-коли цією кнопкою. Пам’ятайте: сигнал — це підказка, а рішення і ризик завжди ваші. Вдалої торгівлі!'}]}
+function tourVis(el){if(!el)return false;const d=el.closest('details:not([open])');if(d&&!el.closest('summary'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0}
+function tourStart(){ttModalClose();TOUR.steps=tourSteps().filter(s=>{const el=document.querySelector(s.sel);return tourVis(el)});if(!TOUR.steps.length)return;TOUR.on=true;TOUR.i=0;
+  let ov=$('#tourOv');if(!ov){ov=document.createElement('div');ov.id='tourOv';ov.innerHTML='<div class="tour-ring"></div><div class="tour-box" role="dialog" aria-live="polite"></div>';document.body.appendChild(ov);
+    ov.addEventListener('click',e=>{if(e.target.closest('[data-tnext]'))tourGo(1);else if(e.target.closest('[data-tprev]'))tourGo(-1);else if(e.target.closest('[data-tend]'))tourEnd()})}
+  ov.hidden=false;tourShow()}
+function tourGo(d){TOUR.i+=d;if(TOUR.i>=TOUR.steps.length)return tourEnd();if(TOUR.i<0)TOUR.i=0;tourShow()}
+function tourShow(){const s=TOUR.steps[TOUR.i],el=document.querySelector(s.sel),ov=$('#tourOv');if(!el||!ov)return tourGo(1);
+  el.scrollIntoView({block:'center',behavior:'instant'});setTimeout(()=>{const r=el.getBoundingClientRect(),ring=ov.querySelector('.tour-ring'),box=ov.querySelector('.tour-box'),pad=6;
+    const top=Math.max(4,r.top-pad),h=Math.min(innerHeight-8,r.height+pad*2);ring.style.cssText=`left:${Math.max(4,r.left-pad)}px;top:${top}px;width:${Math.min(innerWidth-8,r.width+pad*2)}px;height:${h}px`;
+    const n=TOUR.steps.length;box.innerHTML=`<small>${TOUR.i+1} з ${n}</small><b>${esc(s.t)}</b><p>${esc(s.x)}</p><div class="add">${TOUR.i?'<button class="btn" type="button" data-tprev>Назад</button>':''}<button class="btn primary" type="button" data-tnext>${TOUR.i===n-1?'Почати роботу':'Далі'}</button><button class="btn" type="button" data-tend>Пропустити</button></div>`;
+    const w=Math.min(380,innerWidth-24);box.style.width=w+'px';let y=top+h+10;if(y+box.offsetHeight>innerHeight-8)y=top-box.offsetHeight-10;if(y<8)y=Math.max(8,innerHeight-box.offsetHeight-8);
+    box.style.left=Math.min(Math.max(12,r.left),innerWidth-w-12)+'px';box.style.top=y+'px';const nb=box.querySelector('[data-tnext]');try{nb.focus({preventScroll:true})}catch(e){}},60)}
+function tourEnd(){TOUR.on=false;const ov=$('#tourOv');if(ov)ov.hidden=true;try{localStorage.setItem('tt-tour','1')}catch(e){}}
+
+/* ================= 3. РОЗУМНІ ФІЛЬТРИ СИГНАЛІВ ================= */
+var SF=Object.assign({on:true,tf2:true,risk:true,macro:true,hours:2},lsGet('tt-sf',{}));
+var HTFC={};
+function sfSave(){lsSet('tt-sf',SF)}
+function macroNear(t=Date.now()){const h=(+SF.hours||2)*3600000;for(const[d,hm,k]of MACRO){const e=nyTime(d,hm);if(Math.abs(e-t)<=h)return{k,t:e}}return null}
+function htfFor(id){if(id===state.sym&&state.call&&state.call.htf!=null)return state.call.htf;const c=HTFC[id+'|'+state.iv];return c&&Date.now()-c.t<45*60000?c.d:null}
+async function htfLoad(id){const k=HTF[state.iv];if(!k)return null;const key=id+'|'+state.iv,c=HTFC[key];if(c&&Date.now()-c.t<45*60000)return c.d;
+  try{const C=await withTimeout(fetchCandles(symFor(id),k,true,true),20000);const d=htfTrend(C.slice(0,-1));HTFC[key]={d,t:Date.now()};return d}catch(e){return null}}
+function sfCheck(id,dir,htf=htfFor(id)){const why=[];if(!SF.on||!dir)return{ok:true,why};
+  if(SF.tf2&&HTF[state.iv]&&htf!=null&&htf!==dir){const tl=(IVS.find(v=>v.k===HTF[state.iv])||{}).l||HTF[state.iv];why.push(htf===0?`на старшому таймфреймі (${tl}) немає тренду`:`старший таймфрейм (${tl}) показує ${htf>0?'ріст':'падіння'}`)}
+  if(SF.risk){let lv=null;try{lv=riskLevel(id,state.scan[id]||{})}catch(e){}if(lv!=null&&lv>=2)why.push(`ризик монети ${lv>=3?'дуже високий':'високий'}`)}
+  if(SF.macro){const m=macroNear();if(m)why.push(`поруч ${m.k==='fomc'?'рішення ФРС (FOMC)':'інфляція США (CPI)'} о ${new Date(m.t).toLocaleTimeString('uk-UA',{...TZO(),hour:'2-digit',minute:'2-digit'})}`)}
+  return{ok:!why.length,why}}
+function sigNotifyOk(id,dir,htf){if(!dir)return true;const r=sfCheck(id,dir,htf===undefined?htfFor(id):htf);return r.ok}
+async function sigListNotify(k,dir,text){if(SF.on&&SF.tf2)await htfLoad(k);const r=sfCheck(k,dir);
+  const e=SIG.log.find(x=>x.sym===k&&x.dir===dir&&Date.now()-x.t<10*60000);if(e){e.pass=r.ok;e.why=r.why.join('; ');sigSave()}
+  if(r.ok)notify(text,dir);else try{renderWatch()}catch(_){}}
+
+/* ================= 4. СТАТИСТИКА СИГНАЛІВ НАЖИВО ================= */
+var SIG={log:lsGet('tt-siglog',[]),busy:false};
+function sigSave(){if(SIG.log.length>1500)SIG.log=SIG.log.slice(-1500);lsSet('tt-siglog',SIG.log)}
+function sigRec(src,sym,iv,dir,px,htf){if(!dir||!(px>0)||!sym||String(sym).includes(':'))return;const now=Date.now();
+  if(SIG.log.some(x=>x.sym===sym&&x.iv===iv&&x.dir===dir&&now-x.t<30*60000))return;
+  let atrp=null;try{const o=(RK[sym]||{})[iv];if(o&&o.atrp>0)atrp=o.atrp}catch(e){}
+  const f=sfCheck(sym,dir,htf===undefined?htfFor(sym):htf);
+  SIG.log.push({id:now.toString(36)+Math.random().toString(36).slice(2,5),t:now,sym,iv,dir,px,src,atrp,pass:f.ok,why:f.why.join('; '),res:null});sigSave();try{renderSig()}catch(e){}}
+async function sigEval(){if(SIG.busy)return;SIG.busy=true;let n=0;
+  try{const due=SIG.log.filter(e=>!e.res&&Date.now()-e.t>=24*3600000&&(!e.tries||e.tries<4)).slice(0,6);
+    for(const e of due){try{const ivs=(IVS.find(v=>v.k===e.iv)||{s:900}).s;const a=Math.min(0.05,Math.max(0.002,e.atrp||0.01));
+        const r=await bbJson(`/v5/market/kline?category=linear&symbol=${encodeURIComponent(e.sym)}&interval=15&start=${e.t}&end=${e.t+24*3600000}&limit=100`);
+        const K=(r.list||[]).map(x=>({t:+x[0],h:+x[2],l:+x[3],c:+x[4]})).filter(x=>x.t>=Math.floor(e.t/900000)*900000+900000).sort((p,q)=>p.t-q.t);if(K.length<20){e.tries=(e.tries||0)+1;continue}
+        const tg=e.px*(1+e.dir*2*a),st=e.px*(1-e.dir*a);let out=null,mfe=0,mae=0;
+        for(const k of K){const up=(k.h/e.px-1)*e.dir,dn=(k.l/e.px-1)*e.dir,best=Math.max(up,dn),worst=Math.min(up,dn);mfe=Math.max(mfe,best);mae=Math.min(mae,worst);
+          const hitT=e.dir>0?k.h>=tg:k.l<=tg,hitS=e.dir>0?k.l<=st:k.h>=st;if(hitS&&!out){out='stop';break}if(hitT&&!out){out='target';break}}
+        const last=K[K.length-1].c,ret=(last/e.px-1)*e.dir;e.res={out:out||(ret>0?'plus':'minus'),ret,mfe,mae,tp:2*a,sl:a,at:Date.now()};n++}
+      catch(err){e.tries=(e.tries||0)+1}}}
+  finally{SIG.busy=false;if(n){sigSave();renderSig()}}}
+function sigWin(e){return e.res&&(e.res.out==='target'||e.res.out==='plus')}
+function sigAgg(L){const D=L.filter(e=>e.res);const w=D.filter(sigWin).length;return{n:D.length,w,wr:D.length?w/D.length:null,avg:D.length?D.reduce((a,e)=>a+e.res.ret,0)/D.length:null}}
+function renderSig(){const box=$('#sigOut');if(!box)return;const L=SIG.log,per=$('#sigPer')?+$('#sigPer').value:30,from=Date.now()-per*86400000,R=L.filter(e=>e.t>=from);
+  const all=sigAgg(R),pass=sigAgg(R.filter(e=>e.pass)),flt=sigAgg(R.filter(e=>!e.pass)),lg=sigAgg(R.filter(e=>e.dir>0)),sh=sigAgg(R.filter(e=>e.dir<0));
+  const wr=a=>a.wr==null?'—':fmt(a.wr*100,0)+'%',av=a=>a.avg==null?'':`<small class="${a.avg>=0?'pos':'neg'}">у середньому ${a.avg>=0?'+':''}${fmt(a.avg*100,2)}% за добу</small>`;
+  const card=(t,a,h)=>`<div title="${esc(h||'')}"><small>${t}</small><b>${wr(a)}</b><small>${a.n} оцінено</small><br>${av(a)}</div>`;
+  const tfs={};R.forEach(e=>{(tfs[e.iv]=tfs[e.iv]||[]).push(e)});
+  const tfRows=Object.keys(tfs).map(k=>{const a=sigAgg(tfs[k]);return`<tr><td style="text-align:left">${esc((IVS.find(v=>v.k===k)||{}).l||k)}</td><td>${tfs[k].length}</td><td>${a.n}</td><td>${wr(a)}</td><td class="${(a.avg||0)>=0?'pos':'neg'}">${a.avg==null?'—':(a.avg>=0?'+':'')+fmt(a.avg*100,2)+'%'}</td></tr>`}).join('');
+  const W={target:['ціль ✓','pos'],plus:['у плюсі','pos'],stop:['стоп ✕','neg'],minus:['у мінусі','neg']};
+  const last=R.slice(-40).reverse().map(e=>{const left=Math.max(0,24-(Date.now()-e.t)/3600000);let st;
+      if(e.res){const w=W[e.res.out];st=`<span class="${w[1]}">${w[0]}</span> <small class="${e.res.ret>=0?'pos':'neg'}">${e.res.ret>=0?'+':''}${fmt(e.res.ret*100,2)}%</small>`}else{const s=state.scan[e.sym];const live=s&&s.px?(s.px/e.px-1)*e.dir:null;st=`<small>чекає ще ${fmt(left,0)} год</small>${live!=null?` <small class="${live>=0?'pos':'neg'}">зараз ${live>=0?'+':''}${fmt(live*100,2)}%</small>`:''}`}
+      return`<tr><td style="text-align:left">${new Date(e.t).toLocaleString('uk-UA',{...TZO(),day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td style="text-align:left"><button class="sc-coin" type="button" data-open="${esc(e.sym)}">${esc(coinName(e.sym))}</button></td><td>${esc((IVS.find(v=>v.k===e.iv)||{}).l||e.iv)}</td><td><span class="sc-badge ${e.dir>0?'pos':'neg'}">${e.dir>0?'лонг':'шорт'}</span></td><td>${fp(e.px)}</td><td>${e.pass?'<span class="pos" title="Пройшов фільтри">✓</span>':`<span class="warn" title="${esc(e.why||'')}">фільтр</span>`}</td><td>${st}</td></tr>`}).join('');
+  const help=pass.n>=5&&flt.n>=5?`<div class="notice">${pass.wr>flt.wr?`Фільтри допомагають: сигнали, що пройшли фільтри, спрацьовують у ${wr(pass)} випадків, а відфільтровані — лише у ${wr(flt)}.`:`Поки що фільтри не покращують результат (${wr(pass)} проти ${wr(flt)}). Потрібно більше даних — перевірте через тиждень.`}</div>`:'';
+  box.innerHTML=`<div class="mood-grid jr-cards">${card('Усі сигнали',all,'Частка сигналів, які за добу дійшли до цілі або закрилися в плюсі')}${card('Пройшли фільтри',pass)}${card('Відфільтровані',flt)}${card('Лонги',lg)}${card('Шорти',sh)}</div>${help}
+    ${R.length?`<div class="tbl"><table><tr><th style="text-align:left">Таймфрейм</th><th>Сигналів</th><th>Оцінено</th><th>Спрацювало</th><th>Середнє за добу</th></tr>${tfRows}</table></div>
+    <details class="op-more"><summary class="readout">Останні сигнали (${Math.min(40,R.length)})</summary><div class="tbl"><table><tr><th style="text-align:left">Коли</th><th style="text-align:left">Монета</th><th>ТФ</th><th>Напрям</th><th>Ціна</th><th>Фільтри</th><th>Результат</th></tr>${last}</table></div></details>`
+    :'<div class="readout">Поки немає записаних сигналів. Термінал записує кожен новий Лонг чи Шорт на графіку і в списку монет, а через добу перевіряє результат.</div>'}`}
+function initSig(){const jr=$('#jrForm')?$('#jrForm').closest('section'):null;if(jr&&!jr.id)jr.id='jrPanel';const sec=document.createElement('section');sec.className='panel';sec.id='sigPanel';sec.dataset.m='trade';
+  sec.innerHTML=`<div class="mood-head"><h2>Статистика сигналів</h2><span class="readout">кожен сигнал перевіряється через добу</span>
+    <label class="ctl" style="margin-left:auto"><span class="lbl">Період</span><select id="sigPer"><option value="7">7 днів</option><option value="30" selected>30 днів</option><option value="90">90 днів</option><option value="3650">усе</option></select></label><button class="btn" type="button" id="sigClr">Очистити</button></div>
+   <div class="sf-box"><span class="lbl">Розумні фільтри сигналів</span>
+    <label class="chk"><input type="checkbox" id="sfOn"> Увімкнути фільтри (сповіщення лише про сигнали, що пройшли)</label>
+    <label class="chk"><input type="checkbox" id="sfTf2"> Згода двох таймфреймів: старший таймфрейм має показувати той самий напрям</label>
+    <label class="chk"><input type="checkbox" id="sfRisk"> Лише монети з низьким або середнім ризиком</label>
+    <label class="chk"><input type="checkbox" id="sfMacro"> Не біля FOMC / CPI: за <input class="tinput" id="sfH" type="number" min="0.5" max="12" step="0.5" style="width:62px"> год до і після</label></div>
+   <div id="sigOut"></div>
+   <p class="note">Як оцінюється: від ціни сигналу ціль — 2 типові свічки (ATR) у бік угоди, стоп — 1 свічка проти. Що трапилось першим за 24 год, те й результат; якщо нічого — дивимось, у плюсі чи в мінусі ціна через добу. Це перевірка підказок, а не реальних угод.</p>`;
+  const anchor=jr||$('#posPanel');if(anchor)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else document.querySelector('main, body').appendChild(sec);
+  const bind=(id,k)=>{const el=$('#'+id);el.checked=!!SF[k];el.onchange=()=>{SF[k]=el.checked;sfSave();try{renderWatch();renderCall()}catch(e){}}};bind('sfOn','on');bind('sfTf2','tf2');bind('sfRisk','risk');bind('sfMacro','macro');
+  $('#sfH').value=SF.hours;$('#sfH').onchange=e=>{SF.hours=Math.min(12,Math.max(0.5,+e.target.value||2));sfSave()};
+  $('#sigPer').onchange=renderSig;$('#sigClr').onclick=()=>{const b=$('#sigClr');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Точно очистити?';setTimeout(()=>{b.dataset.c='';b.textContent='Очистити'},4000);return}SIG.log=[];sigSave();renderSig();b.dataset.c='';b.textContent='Очистити'};
+  sec.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openCoin(o.dataset.open)});
+  renderSig();setTimeout(sigEval,15000);setInterval(sigEval,5*60000);setInterval(renderSig,60000)}
+
+/* фільтр на картках монет, у сигналі та компактний ризик для телефона */
+{const _rh=riskHtml;riskHtml=function(id,s){let h='';try{h=_rh(id,s)}catch(e){}
+  try{const r=rkPick(id),lv=riskLevel(id,s);if(r||s.to!=null){const L=['низький','середній','високий','дуже високий'],C=['up','accent','warn','down'];
+      const bits=[r?'±'+fmt(r.atrp*100,r.atrp<0.01?2:1)+'%':'',s.rng!=null?'↕'+fmt(s.rng*100,1)+'%':'',s.to!=null?'обіг '+(s.to>=1e9?fmt(s.to/1e9,1)+' млрд':s.to>=1e6?fmt(s.to/1e6,1)+' млн':fmt(s.to/1e3,0)+' тис')+' $':''].filter(Boolean).join(' · ');
+      h+=`<span class="rkc-m" title="Ризик: ${lv!=null?L[lv]:'—'}. Рух свічки, розмах за 24 год, обіг."><i style="background:var(--${lv!=null?C[lv]:'muted'})"></i>${lv!=null?L[lv]:'ризик'}${bits?' · '+bits:''}</span>`}}catch(e){}
+  try{if(SF.on&&s.dir){const f=sfCheck(id,s.dir);if(!f.ok)h+=`<div class="sf-chip" title="${esc(f.why.join('; '))}">🛡 фільтр: ${esc(f.why[0])}</div>`}}catch(e){}return h}}
+{const _rc=renderCall;renderCall=function(){_rc.apply(this,arguments);try{const el=$('#call'),c=state.call;if(!el||!c)return;const old=el.querySelector('.sf-note');if(old)old.remove();if(!SF.on||!c.dir)return;
+  const f=sfCheck(state.sym,c.dir,c.htf);const d=document.createElement('div');d.className='sf-note '+(f.ok?'ok':'bad');
+  d.innerHTML=f.ok?'🛡 Розумні фільтри: сигнал пройшов перевірку (старший таймфрейм, ризик монети, новини).':`🛡 Розумні фільтри радять пропустити: ${esc(f.why.join('; '))}.`;el.appendChild(d)}catch(e){}}}
+
+/* ================= 2. РАНКОВИЙ ПЛАН ================= */
+var MP=Object.assign({auto:false,time:'08:00',last:''},lsGet('tt-mplan',{}));
+function mpData(){const now=Date.now(),day=86400000;const d={};
+  d.mood=MOOD.d&&now-MOOD.at<6*3600000?MOOD.d:null;
+  d.ev=allEvents().filter(e=>e.t<=now+day).slice(0,8);d.macro=d.ev.some(e=>e.k==='fomc'||e.k==='cpi');
+  const S=Object.entries(state.scan).filter(([k,s])=>s&&s.dir&&s.score!=null&&!s.err&&!k.includes(':')).map(([k,s])=>({k,s,f:sfCheck(k,s.dir)}));
+  d.longs=S.filter(x=>x.s.dir>0).sort((a,b)=>Math.abs(b.s.score)-Math.abs(a.s.score)).slice(0,5);d.shorts=S.filter(x=>x.s.dir<0).sort((a,b)=>Math.abs(b.s.score)-Math.abs(a.s.score)).slice(0,5);
+  d.movers=Object.entries(state.scan).filter(([k,s])=>s&&s.chg!=null&&!k.includes(':')).sort((a,b)=>Math.abs(b[1].chg)-Math.abs(a[1].chg)).slice(0,5);
+  try{d.rs=riskStats();d.blk=riskBlocked()}catch(e){}
+  try{calcRules()}catch(e){}d.rules=(RULES.list||[]).slice(0,4);
+  const y0=new Date();y0.setHours(0,0,0,0);const Y=JR.filter(t=>t.t>=y0.getTime()-day&&t.t<y0.getTime()).map(jrPnl).filter(v=>v!=null);d.yd={n:Y.length,p:Y.reduce((a,b)=>a+b,0)};
+  d.sig=sigAgg(SIG.log.filter(e=>e.t>=now-7*day));return d}
+function mpHtml(d){const L=x=>`<li><button class="sc-coin" type="button" data-open="${esc(x.k)}">${esc(coinName(x.k))}</button> <b class="${x.s.dir>0?'pos':'neg'}">${fmt(Math.abs(x.s.score)*100,0)}%</b> ${x.f.ok?'':`<small class="warn" title="${esc(x.f.why.join('; '))}">🛡 ${esc(x.f.why[0])}</small>`}</li>`;
+  const tm=t=>new Date(t).toLocaleString('uk-UA',{...TZO(),weekday:'short',hour:'2-digit',minute:'2-digit'});
+  const m=d.mood;return`<div class="mp-grid">
+   <section><h3>Настрій ринку</h3>${m?`<p class="mp-big ${m.score>15?'pos':m.score<-15?'neg':''}">${esc(m.label||'')} <small>(${m.score>0?'+':''}${fmt(m.score,0)})</small></p><p>Хитання ринку: <b>${esc(m.vol||'—')}</b>${m.crowd?` · натовп у <b>${m.crowd==='long'?'лонгах':m.crowd==='short'?'шортах':'балансі'}</b>`:''}${m.btc?` · BTC ${fp(m.btc)}`:''}</p>`:'<p class="readout">Ще не завантажено — відкрийте блок «Настрій ринку» або натисніть «Оновити» там.</p>'}</section>
+   <section><h3>Події на добу</h3>${d.ev.length?`<ul>${d.ev.map(e=>`<li><b>${tm(e.t)}</b> ${esc(e.title)}${e.imp>=3?' <span class="warn">⚠ сильний рух</span>':''}</li>`).join('')}</ul>`:'<p>Важливих подій немає.</p>'}${d.macro?'<p class="warn">Біля FOMC/CPI краще не відкривати нові угоди або зменшити розмір.</p>':''}</section>
+   <section><h3>Найсильніші лонги</h3>${d.longs.length?`<ul>${d.longs.map(L).join('')}</ul>`:'<p class="readout">Немає сигналів на лонг.</p>'}</section>
+   <section><h3>Найсильніші шорти</h3>${d.shorts.length?`<ul>${d.shorts.map(L).join('')}</ul>`:'<p class="readout">Немає сигналів на шорт.</p>'}</section>
+   <section><h3>Найбільше руху за добу</h3>${d.movers.length?`<ul>${d.movers.map(([k,s])=>`<li><button class="sc-coin" type="button" data-open="${esc(k)}">${esc(coinName(k))}</button> <b class="${s.chg>=0?'pos':'neg'}">${pct(s.chg,1)}</b></li>`).join('')}</ul>`:'<p class="readout">Дані ще завантажуються.</p>'}</section>
+   <section><h3>Ваші ліміти</h3>${d.rs?`<p>Сьогодні: <b class="${d.rs.dp>=0?'pos':'neg'}">${d.rs.dp>=0?'+':''}${fmt(d.rs.dp,2)} $</b> із ліміту −${RISK.day}% · угод ${d.rs.dn}${RISK.trades?' з '+RISK.trades:''}</p><p>За тиждень: <b class="${d.rs.wp>=0?'pos':'neg'}">${d.rs.wp>=0?'+':''}${fmt(d.rs.wp,2)} $</b> із ліміту −${RISK.week}%</p>`:''}${d.blk?`<p class="neg">⛔ Ліміт досягнуто: ${esc(d.blk.why)}. Пауза до ${esc(d.blk.until)}.</p>`:'<p class="pos">Ліміти в нормі — можна торгувати за планом.</p>'}<p>Вчора: ${d.yd.n?`угод: ${d.yd.n}, <b class="${d.yd.p>=0?'pos':'neg'}">${d.yd.p>=0?'+':''}${fmt(d.yd.p,2)} $</b>`:'угод не було'}</p></section>
+   <section class="mp-wide"><h3>Нагадування з журналу</h3>${d.rules.length?`<ul>${d.rules.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ul>`:'<p>Журнал не бачить проблемних звичок. Так тримати!</p>'}${d.sig.n?`<p>Сигнали за 7 днів: спрацювало <b>${fmt(d.sig.wr*100,0)}%</b> із ${d.sig.n}.</p>`:''}</section></div>`}
+function mpText(d){const m=d.mood,out=['☀ Ранковий план · '+new Date().toLocaleDateString('uk-UA',{...TZO(),weekday:'long',day:'numeric',month:'long'})];
+  if(m)out.push(`Настрій ринку: ${m.label||''} (${m.score>0?'+':''}${fmt(m.score,0)}), хитання ${m.vol||'—'}`);
+  out.push('Події: '+(d.ev.length?d.ev.map(e=>new Date(e.t).toLocaleTimeString('uk-UA',{...TZO(),hour:'2-digit',minute:'2-digit'})+' '+e.title).join('; '):'важливих немає'));
+  if(d.longs.length)out.push('Лонги: '+d.longs.map(x=>coinName(x.k)+' '+fmt(Math.abs(x.s.score)*100,0)+'%'+(x.f.ok?'':' (фільтр)')).join(', '));
+  if(d.shorts.length)out.push('Шорти: '+d.shorts.map(x=>coinName(x.k)+' '+fmt(Math.abs(x.s.score)*100,0)+'%'+(x.f.ok?'':' (фільтр)')).join(', '));
+  if(d.blk)out.push('⛔ Ліміт: '+d.blk.why);else if(d.rs)out.push(`Ліміти: день −${RISK.day}%, тиждень −${RISK.week}%, угод ${RISK.trades||'∞'}`);
+  d.rules.forEach(r=>out.push('• '+r.t));if(d.sig.n)out.push(`Сигнали за 7 днів: ${fmt(d.sig.wr*100,0)}% із ${d.sig.n}`);out.push('Сигнали — підказки, рішення і ризик — ваші.');return out.join('\n')}
+function mpOpen(){if((!MOOD.d||Date.now()-MOOD.at>3600000)&&Date.now()-(mpOpen.lm||0)>600000){mpOpen.lm=Date.now();Promise.resolve().then(()=>loadMood(true)).then(()=>{if(MOOD.d&&$('#ttModal')&&$('#mpTg'))mpOpen()}).catch(()=>{})}const d=mpData();ttModal('Ранковий план',`${mpHtml(d)}
+   <div class="mp-foot"><button class="btn primary" type="button" id="mpTg">Надіслати в Telegram</button><label class="chk"><input type="checkbox" id="mpAuto"> Щоранку надсилати в Telegram о</label><input class="tinput" id="mpTime" type="time" style="width:110px"><span class="readout" id="mpMsg"></span></div>`,{onOpen(ov){
+    $('#mpAuto').checked=MP.auto;$('#mpTime').value=MP.time;$('#mpAuto').onchange=e=>{MP.auto=e.target.checked;lsSet('tt-mplan',MP);$('#mpMsg').textContent=MP.auto?'Працює, поки термінал відкритий або працює у фоні.':''};
+    $('#mpTime').onchange=e=>{MP.time=e.target.value||'08:00';lsSet('tt-mplan',MP)};
+    $('#mpTg').onclick=async()=>{$('#mpMsg').textContent='Надсилаю…';const ok=await Promise.resolve(tgSend(mpText(mpData()),true)).catch(()=>false);$('#mpMsg').textContent=ok===false?'Не вдалося. Перевірте налаштування Telegram у «Ще».':'Надіслано.'};
+    ov.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){ttModalClose();openCoin(o.dataset.open)}})}})}
+function mpTick(){if(!MP.auto)return;const n=new Date(),key=n.toDateString();if(MP.last===key)return;const[h,m]=(MP.time||'08:00').split(':').map(Number);if(n.getHours()*60+n.getMinutes()<h*60+m)return;
+  if(n.getHours()*60+n.getMinutes()>h*60+m+180){MP.last=key;lsSet('tt-mplan',MP);return}MP.last=key;lsSet('tt-mplan',MP);try{tgSend(mpText(mpData()),true)}catch(e){}}
+
+/* ================= 5. ЖУРНАЛ → EXCEL З ГРАФІКАМИ ================= */
+var CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const[name,data]of files){const nm=enc.encode(name),d=typeof data==='string'?enc.encode(data):data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out}
+function xEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
+function xCol(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function xSheet(rows,widths,extra=''){const cols=widths?`<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+  const body=rows.map((r,ri)=>`<row r="${ri+1}">${r.map((c,ci)=>{if(c==null||c==='')return'';const ref=xCol(ci)+(ri+1);const o=typeof c==='object'&&!(c instanceof Date)?c:{v:c};const s=o.s?` s="${o.s}"`:'';
+    if(typeof o.v==='number'&&isFinite(o.v))return`<c r="${ref}"${s}><v>${o.v}</v></c>`;if(o.f)return`<c r="${ref}"${s}><f>${xEsc(o.f)}</f></c>`;return`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xEsc(o.v)}</t></is></c>`}).join('')}</row>`).join('');
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${body}</sheetData>${extra}</worksheet>`}
+function xChart(kind,title,sheet,catRef,valRef,cats,vals,color){const q=`'${sheet.replace(/'/g,"''")}'`;const cache=(arr,num)=>`<c:${num?'numCache':'strCache'}>${num?'<c:formatCode>General</c:formatCode>':''}<c:ptCount val="${arr.length}"/>${arr.map((v,i)=>`<c:pt idx="${i}"><c:v>${xEsc(num?(+v).toFixed(2):v)}</c:v></c:pt>`).join('')}</c:${num?'numCache':'strCache'}>`;
+  const ser=`<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>${xEsc(title)}</c:v></c:tx><c:spPr>${kind==='line'?`<a:ln w="28575"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:ln>`:`<a:solidFill><a:srgbClr val="${color}"/></a:solidFill>`}</c:spPr>${kind==='bar'?'<c:invertIfNegative val="0"/>':'<c:marker><c:symbol val="none"/></c:marker>'}<c:cat><c:strRef><c:f>${q}!${catRef}</c:f>${cache(cats,false)}</c:strRef></c:cat><c:val><c:numRef><c:f>${q}!${valRef}</c:f>${cache(vals,true)}</c:numRef></c:val>${kind==='line'?'<c:smooth val="0"/>':''}</c:ser>`;
+  const plot=kind==='bar'?`<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>${ser}<c:gapWidth val="60"/><c:axId val="1"/><c:axId val="2"/></c:barChart>`:`<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${ser}<c:marker val="1"/><c:axId val="1"/><c:axId val="2"/></c:lineChart>`;
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1300" b="1"/></a:pPr><a:r><a:rPr lang="uk-UA" sz="1300" b="1"/><a:t>${xEsc(title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${plot}<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/><c:tickLblPos val="low"/><c:crossAx val="2"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/></c:catAx><c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln><a:solidFill><a:srgbClr val="E3E8E5"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0.00" sourceLinked="0"/><c:tickLblPos val="nextTo"/><c:crossAx val="1"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`}
+function xAnchor(id,c0,r0,c1,r1,name){return`<xdr:twoCellAnchor><xdr:from><xdr:col>${c0}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r0}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${c1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${id+1}" name="${xEsc(name)}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId${id}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`}
+function xlsxJournal(){const T=JR.map(t=>Object.assign({},t,{p:jrPnl(t)})).sort((a,b)=>a.t-b.t);
+  const off=(()=>{try{const z=TZO().timeZone;if(!z)return-new Date().getTimezoneOffset();const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-Date.now())/60000)}catch(e){return-new Date().getTimezoneOffset()}})();
+  const ser=t=>(t+off*60000)/86400000+25569,dkey=t=>new Date(t+off*60000).toISOString().slice(0,10);
+  const H=['Дата й час','Монета','Напрям','Вхід','Вихід','Розмір, $','Комісія, $','P&L, $','P&L, %','Наростаючий P&L, $','Нотатка','Джерело'].map(v=>({v,s:1}));let cum=0;
+  const rows=[H,...T.map((t,i)=>{if(t.p!=null)cum+=t.p;const r=i+2;return[{v:ser(t.t),s:2},coinName(t.sym),t.dir>0?'Лонг':'Шорт',{v:+t.entry||'',s:5},{v:+t.exit||'',s:5},{v:+t.size||'',s:3},{v:t.fee!=null?+t.fee:'',s:3},{v:t.p!=null?+t.p.toFixed(6):'',s:t.p>=0?6:7},{v:t.p!=null&&t.size>0?t.p/t.size:'',s:4},{v:+cum.toFixed(6),s:3},t.note||'',t.src==='bybit'?'Bybit':t.src||'вручну']})];
+  const done=T.filter(t=>t.p!=null),W=done.filter(t=>t.p>0),Ls=done.filter(t=>t.p<0),sum=a=>a.reduce((x,t)=>x+t.p,0);
+  const gw=sum(W),gl=-sum(Ls);let peak=0,dd=0,c2=0;done.forEach(t=>{c2+=t.p;peak=Math.max(peak,c2);dd=Math.min(dd,c2-peak)});
+  const days={};done.forEach(t=>{const k=dkey(t.t);days[k]=(days[k]||0)+t.p});const DK=Object.keys(days).sort();let dc=0;const DR=DK.map(k=>{dc+=days[k];return[k.split('-').reverse().join('.'),+days[k].toFixed(2),+dc.toFixed(2)]});
+  const coins={};done.forEach(t=>{const o=coins[t.sym]||(coins[t.sym]={n:0,w:0,p:0});o.n++;o.p+=t.p;if(t.p>0)o.w++});const CR=Object.entries(coins).sort((a,b)=>b[1].p-a[1].p).map(([k,o])=>[coinName(k),o.n,o.w,o.w/o.n,+o.p.toFixed(2)]);
+  const S=[[{v:'Підсумки журналу угод',s:8}],['Вивантажено',new Date().toLocaleString('uk-UA',TZO())],[],
+    [{v:'Показник',s:1},{v:'Значення',s:1}],['Угод із результатом',{v:done.length,s:9}],['Виграшних',{v:W.length,s:9}],['Програшних',{v:Ls.length,s:9}],['Вінрейт',{v:done.length?W.length/done.length:0,s:4}],
+    ['Разом P&L, $',{v:+sum(done).toFixed(2),s:sum(done)>=0?6:7}],['Середній виграш, $',{v:W.length?+(gw/W.length).toFixed(2):0,s:3}],['Середній програш, $',{v:Ls.length?+(-gl/Ls.length).toFixed(2):0,s:3}],
+    ['Профіт-фактор',{v:gl>0?+(gw/gl).toFixed(2):(gw>0?999:0),s:3}],['Найбільша просадка, $',{v:+dd.toFixed(2),s:7}],[],
+    [{v:'Дата',s:1},{v:'P&L за день, $',s:1},{v:'Наростаючий, $',s:1}],...DR.map(r=>[r[0],{v:r[1],s:r[1]>=0?6:7},{v:r[2],s:3}]),[],
+    [{v:'Монета',s:1},{v:'Угод',s:1},{v:'Виграшних',s:1},{v:'Вінрейт',s:1},{v:'P&L, $',s:1}],...CR.map(r=>[r[0],{v:r[1],s:9},{v:r[2],s:9},{v:r[3],s:4},{v:r[4],s:r[4]>=0?6:7}])];
+  const d0=16,d1=d0+DR.length-1,c0=d1+3,c1=c0+CR.length-1,charts=[];
+  if(DR.length)charts.push(['line','Наростаючий P&L, $',`$A$${d0}:$A$${d1}`,`$C$${d0}:$C$${d1}`,DR.map(r=>r[0]),DR.map(r=>r[2]),'1F8A5B']);
+  if(DR.length)charts.push(['bar','P&L за день, $',`$A$${d0}:$A$${d1}`,`$B$${d0}:$B$${d1}`,DR.map(r=>r[0]),DR.map(r=>r[1]),'3C9D74']);
+  if(CR.length)charts.push(['bar','P&L по монетах, $',`$A$${c0}:$A$${c1}`,`$E$${c0}:$E$${c1}`,CR.map(r=>r[0]),CR.map(r=>r[4]),'2D6F9E']);
+  const SN='Підсумки',files=[];
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="dd.mm.yyyy hh:mm"/><numFmt numFmtId="165" formatCode="#,##0.00"/><numFmt numFmtId="166" formatCode="0.########"/></numFmts>
+<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF16794C"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FFC0392B"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF16483A"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF16483A"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  files.push(['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${charts.length?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':''}${charts.map((_,i)=>`<Override PartName="/xl/charts/chart${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`).join('')}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`]);
+  files.push(['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>']);
+  files.push(['docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Журнал угод</dc:title><dc:creator>Торговий термінал · © Власність Дмитра Богатька</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`]);
+  files.push(['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="1"/></bookViews><sheets><sheet name="Угоди" sheetId="1" r:id="rId1"/><sheet name="${SN}" sheetId="2" r:id="rId2"/></sheets></workbook>`]);
+  files.push(['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
+  files.push(['xl/styles.xml',styles]);
+  files.push(['xl/worksheets/sheet1.xml',xSheet(rows,[17,12,8,13,13,12,11,12,9,15,34,10],T.length?`<autoFilter ref="A1:L${T.length+1}"/>`:'')]);
+  files.push(['xl/worksheets/sheet2.xml',xSheet(S,[24,16,16,11,12],charts.length?'<drawing r:id="rId1"/>':'')]);
+  if(charts.length){files.push(['xl/worksheets/_rels/sheet2.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>']);
+    files.push(['xl/drawings/drawing1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${charts.map((c,i)=>xAnchor(i+1,6,1+i*20,16,19+i*20,c[1])).join('')}</xdr:wsDr>`]);
+    files.push(['xl/drawings/_rels/drawing1.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${charts.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${i+1}.xml"/>`).join('')}</Relationships>`]);
+    charts.forEach((c,i)=>files.push([`xl/charts/chart${i+1}.xml`,xChart(c[0],c[1],SN,c[2],c[3],c[4],c[5],c[6])]))}
+  return zipStore(files)}
+async function saveBin(name,u8,mime){if(window.claude&&window.claude.use&&!window.__NATIVE_APP__){try{const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:new Blob([u8],{type:mime})});return true}}catch(e){if(e&&(e.code==='cancelled'||e.code==='dismissed'))return false}}
+  const url=URL.createObjectURL(new Blob([u8],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);return true}
+async function jrExcel(){const b=$('#jrXlsx');if(!JR.length){b.textContent='Журнал порожній';setTimeout(()=>b.textContent='Excel з графіками',2500);return}
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`журнал-угод-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`;
+  const ok=await saveBin(name,xlsxJournal(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').catch(()=>false);b.textContent=ok?'Збережено ✓':'Не вдалося';setTimeout(()=>b.textContent='Excel з графіками',3000)}
+function initXlsx(){const e=$('#jrExp');if(!e)return;const b=document.createElement('button');b.className='btn';b.type='button';b.id='jrXlsx';b.textContent='Excel з графіками';b.title='Файл .xlsx: усі угоди, підсумки, наростаючий P&L, P&L по днях і монетах — з графіками';e.after(b);b.onclick=jrExcel}
+
+/* ================= 6. КІЛЬКА АКАУНТІВ BYBIT (лише перегляд) ================= */
+POS.accs=[];POS.byAcc={};POS.adding=false;
+async function posLoad(){if(!TT||!POS.keys||!POS.keys.set||POS.loading)return;POS.loading=true;
+  const A=(POS.keys.accounts&&POS.keys.accounts.length)?POS.keys.accounts:[{id:'',name:'Основний',mask:POS.keys.mask}];const q=(acc,path,query)=>ttApi('/api/bybit?acc='+encodeURIComponent(acc)+'&path='+encodeURIComponent(path)+'&query='+encodeURIComponent(query));
+  const list=[],errs=[];let eq=0,av=0,haveW=false;POS.byAcc={};
+  await Promise.all(A.map(async a=>{try{const pj=await q(a.id,'/v5/position/list','category=linear&settleCoin=USDT');if(pj.retCode!==0)throw{msg:pj.retMsg||pj.error||'помилка'};
+      const P=((pj.result&&pj.result.list)||[]).map(p=>Object.assign(p,{_acc:a.name,_accId:a.id}));list.push(...P);
+      let wj=await q(a.id,'/v5/account/wallet-balance','accountType=UNIFIED');if(wj.retCode!==0)wj=await q(a.id,'/v5/account/wallet-balance','accountType=CONTRACT');
+      const W=wj.retCode===0&&wj.result&&wj.result.list&&wj.result.list[0]||null;let e=null,v=null;if(W){e=+W.totalEquity||+((W.coin||[])[0]||{}).equity||0;v=+W.totalAvailableBalance||+((W.coin||[])[0]||{}).availableToWithdraw||0;eq+=e;av+=v;haveW=true}
+      POS.byAcc[a.id]={name:a.name,eq:e,av:v,n:P.filter(p=>+p.size>0).length,u:P.reduce((s,p)=>s+(+p.unrealisedPnl||0),0)}}
+    catch(e){errs.push(a.name+': '+(e.msg||'немає зв\'язку'));POS.byAcc[a.id]={name:a.name,err:e.msg||'помилка'}}}));
+  POS.list=list;POS.wallet=haveW?{totalEquity:eq,totalAvailableBalance:av}:null;POS.at=Date.now();POS.err=errs.join(' · ')||null;POS.loading=false;renderPos();if(state.candles.length)try{draw()}catch(e){}}
+function renderPos(){const box=$('#posOut');if(!box)return;
+  if(!TT){box.innerHTML='<div class="readout">Перегляд ваших позицій працює лише у програмі для Windows: там ключі зберігаються зашифрованими на вашому комп\'ютері й ніколи не потрапляють на сторінку.</div>';$('#posKeys').hidden=true;$('#posKeyInfo').innerHTML='';return}
+  const K=POS.keys,A=(K&&K.accounts)||[];$('#posKeys').hidden=!!(K&&K.set)&&!POS.adding;
+  $('#posKeyInfo').innerHTML=K&&K.set?`<div class="acc-list">${A.map(a=>{const s=(POS.byAcc||{})[a.id]||{};return`<span class="acc-chip"><b>${esc(a.name)}</b> <small>${esc(a.mask)} · лише читання ✓${s.eq!=null?' · '+usd(s.eq):''}${s.err?' · <span class="neg">'+esc(s.err)+'</span>':''}</small><button class="ib" type="button" data-accdel="${esc(a.id)}" title="Відключити цей акаунт" aria-label="Відключити ${esc(a.name)}">✕</button></span>`}).join('')}
+    <button class="btn" type="button" id="posAdd">${POS.adding?'Скасувати':'+ Додати субакаунт'}</button></div>`:'';
+  if(!K||!K.set){box.innerHTML='';return}
+  const W=POS.wallet,P=POS.list.filter(p=>+p.size>0),multi=A.length>1;
+  const wHtml=W?`<div class="mood-grid jr-cards">${[[multi?'Капітал (усі акаунти)':'Капітал',usd(+W.totalEquity)],['Доступно',usd(+W.totalAvailableBalance)],['Нереалізований P&L',(()=>{const u=P.reduce((a,p)=>a+(+p.unrealisedPnl||0),0);return`<span class="${u>=0?'pos':'neg'}">${u>=0?'+':''}${fmt(u,2)} $</span>`})()],['Відкритих позицій',P.length]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`:'';
+  const accT=multi?`<div class="tbl"><table><tr><th style="text-align:left">Акаунт</th><th>Капітал</th><th>Доступно</th><th>Позицій</th><th>P&amp;L</th></tr>${A.map(a=>{const s=(POS.byAcc||{})[a.id]||{};return`<tr><td style="text-align:left">${esc(a.name)}</td><td>${s.eq!=null?usd(s.eq):'—'}</td><td>${s.av!=null?usd(s.av):'—'}</td><td>${s.n!=null?s.n:'—'}</td><td class="${(s.u||0)>=0?'pos':'neg'}">${s.u!=null?(s.u>=0?'+':'')+fmt(s.u,2)+' $':'—'}</td></tr>`}).join('')}</table></div>`:'';
+  const rows=P.map(p=>{const side=p.side==='Buy'?1:-1,mk=+p.markPrice,liq=+p.liqPrice,en=+p.avgPrice,u=+p.unrealisedPnl,im=+p.positionIM||(+p.positionValue/(+p.leverage||1)),dist=liq>0&&mk>0?Math.abs(mk/liq-1):null;
+    return`<tr class="${dist!=null&&dist<0.05?'danger':''}"><td style="text-align:left"><button class="sc-coin" type="button" data-open="${esc(p.symbol)}">${esc(coinName(p.symbol))}</button>${multi?`<br><small>${esc(p._acc||'')}</small>`:''}</td><td><span class="sc-badge ${side>0?'pos':'neg'}">${side>0?'лонг':'шорт'} ×${esc(p.leverage)}</span></td><td>${esc(p.size)}</td><td>${fp(en)}</td><td>${fp(mk)}</td>
+      <td class="${u>=0?'pos':'neg'}">${u>=0?'+':''}${fmt(u,2)} $<br><small>${im>0?pct(u/im,1)+' від маржі':''}</small></td><td>${liq>0?fp(liq):'—'}<br><small class="${dist!=null&&dist<0.05?'neg':''}">${dist!=null?fmt(dist*100,1)+'% до ліквідації':''}</small></td><td>${+p.stopLoss?fp(+p.stopLoss):'<span class="neg">немає</span>'}</td><td>${+p.takeProfit?fp(+p.takeProfit):'—'}</td></tr>`}).join('');
+  const nos=P.filter(p=>!(+p.stopLoss));const warn=nos.length?`<div class="notice">Без стоп-лосу: ${nos.map(p=>esc(coinName(p.symbol))+(multi?' ('+esc(p._acc)+')':'')).join(', ')}. Поставте стоп у додатку Bybit.</div>`:'';
+  box.innerHTML=`${POS.err?`<div class="notice">Bybit відповів: ${esc(POS.err)}</div>`:''}${wHtml}${accT}${warn}
+    ${P.length?`<div class="tbl"><table><tr><th style="text-align:left">Монета</th><th>Напрям</th><th>Розмір</th><th>Вхід</th><th>Ціна зараз</th><th>P&amp;L</th><th>Ліквідація</th><th>Стоп</th><th>Ціль</th></tr>${rows}</table></div>`:'<div class="readout">Відкритих ф\'ючерсних позицій немає.</div>'}
+    <div class="readout">${POS.at?'Оновлено '+new Date(POS.at).toLocaleTimeString('uk-UA',TZO())+' · кожні 10 с':''}</div>`}
+async function initPos(){if(TT){const s=$('#posSave');if(s&&!$('#posName')){const l=document.createElement('label');l.className='ctl';l.style.flex='0 1 180px';l.innerHTML='<span class="lbl">Назва акаунта</span><input id="posName" class="tinput" maxlength="30" placeholder="Основний / Субакаунт 1" autocomplete="off">';s.before(l)}
+    const ol=document.querySelector('#posKeys ol');if(ol&&!ol.dataset.sub){ol.dataset.sub='1';const li=document.createElement('li');li.innerHTML='Субакаунти: увійдіть на Bybit у потрібний субакаунт (або створіть ключ для нього в розділі «Субакаунти» основного акаунта) і так само створіть ключ <b>«Лише читання»</b>. Кожен акаунт додається окремо — термінал покаже їх разом.';ol.appendChild(li)}}
+  renderPos();if(!TT)return;
+  try{POS.keys=await ttApi('/api/keys')}catch(e){POS.keys={set:false}}renderPos();posLoad();
+  $('#posSave').onclick=async()=>{const k=$('#posKey').value.trim(),s=$('#posSecret').value.trim(),n=($('#posName')||{value:''}).value.trim();if(!k||!s){$('#posMsg').textContent='Вставте ключ і секрет.';return}
+    $('#posMsg').textContent='Перевіряю ключ у Bybit…';const r=await ttApi('/api/keys',{key:k,secret:s,name:n}).catch(()=>({ok:false,error:'немає зв\'язку з програмою'}));
+    $('#posKey').value='';$('#posSecret').value='';if($('#posName'))$('#posName').value='';
+    if(!r.ok){$('#posMsg').innerHTML=`<span class="err">${esc(r.error||'Ключ не прийнято')}</span>`;return}
+    POS.keys={set:true,mask:r.mask,accounts:r.accounts||[{id:'',name:n||'Основний',mask:r.mask}]};POS.adding=false;$('#posMsg').textContent='Ключ збережено зашифрованим. Завантажую позиції…';renderPos();posLoad()};
+  $('#posImp').onclick=posImport;
+  $('#posPanel').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){openCoin(o.dataset.open);return}
+    if(e.target.closest('#posAdd')){POS.adding=!POS.adding;renderPos();if(POS.adding)try{$('#posName').focus()}catch(_){}return}
+    const d=e.target.closest('[data-accdel]');if(d){if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Так?';setTimeout(()=>{d.dataset.c='';d.textContent='✕'},3500);return}
+      const r=await ttApi('/api/keys',{delete:true,id:d.dataset.accdel}).catch(()=>null);const acc=(r&&r.accounts)||[];POS.keys={set:acc.length>0,mask:acc[0]&&acc[0].mask,accounts:acc};POS.list=[];POS.wallet=null;renderPos();posLoad();try{draw()}catch(_){}}});
+  setInterval(()=>{if(!document.hidden||(TT&&TT.bg))posLoad()},10000)}
+
+/* ================= 8. АВТООНОВЛЕННЯ (програма для Windows) + перевірка версії на телефоні ================= */
+{const _as=appStatus;appStatus=async function(){await _as();if(!TT)return;let s;try{s=await ttApi('/api/status')}catch(e){return}
+  let l=$('#appAutoUpd');if(!l){const w=document.createElement('label');w.className='chk';w.innerHTML='<input type="checkbox" id="appAutoUpd"> Оновлюватися автоматично (програма сама завантажить і встановить нову версію, перевірка щогодини)';$('#appAuto').closest('label').after(w);l=$('#appAutoUpd');
+    l.onchange=e=>ttApi('/api/config',{autoUpd:e.target.checked}).then(appStatus)}
+  l.checked=s.autoUpd!==false;const bn=$('#updBanner');
+  if(s.updating&&bn){bn.hidden=false;bn.innerHTML='⏳ Встановлюється нова версія терміналу. Вікно перезапуститься саме за кілька секунд — ваші дані збережуться.'}
+  else if(s.update&&s.autoUpd!==false&&bn){bn.hidden=false;bn.innerHTML=`Знайдено версію ${esc(s.update.version)} — вона встановиться автоматично. <button class="btn primary" type="button" id="updNow">Встановити зараз</button>`;const b=$('#updNow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Завантажую…';const r=await ttApi('/api/update',{}).catch(()=>({ok:false}));if(!r.ok){b.disabled=false;b.textContent='Спробувати ще';bn.insertAdjacentHTML('beforeend',` <span class="err">${esc(r.error||'')}</span>`)}else bn.innerHTML='⏳ Оновлення завантажено, термінал перезапускається…'}}
+  if(s.updFailed){const m=$('#appMsg');if(m&&!m.textContent)m.textContent='Останнє автооновлення не вдалося: '+s.updFailed}}}
+async function phoneUpdCheck(){if(TT||!window.__NATIVE_APP__||!/Android/i.test(navigator.userAgent))return;try{const r=await fetch('https://raw.githubusercontent.com/DmytroBDR/trading-terminal/main/update.json?t='+Date.now());const u=await r.json();
+  const cur=APP_VER;const nw=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
+  if(u&&u.version&&nw(u.version,cur)){const bn=$('#updBanner');if(bn){bn.hidden=false;bn.innerHTML=`Доступна версія ${esc(u.version)} для телефона. <a class="btn primary" href="https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal.apk" target="_blank" rel="noopener">Завантажити оновлення</a>`}}}catch(e){}}
+var APP_VER='2.8';
+
+/* ================= ЗАПУСК ================= */
+function initV28(){
+  const row=document.querySelector('header > div');if(row&&!$('#mpBtn')){const b=document.createElement('button');b.className='btn primary';b.type='button';b.id='mpBtn';b.textContent='☀ Ранковий план';b.title='Настрій ринку, події, найсильніші монети, ліміти й нагадування — на одному екрані';b.onclick=mpOpen;
+    const t=document.createElement('button');t.className='btn';t.type='button';t.id='tourBtn';t.textContent='❓ Екскурсія';t.title='Покроково показати головні частини терміналу';t.onclick=tourStart;row.querySelector('h1').after(b,t)}
+  if(!$('#updBanner')){const bn=document.createElement('div');bn.id='updBanner';bn.className='notice';bn.hidden=true;const h=document.querySelector('header');h.after(bn)}
+  try{initSig()}catch(e){console.error(e)}try{initXlsx()}catch(e){console.error(e)}
+  hlpAttach();new MutationObserver(()=>{clearTimeout(initV28.t);initV28.t=setTimeout(()=>hlpAttach(),300)}).observe(document.body,{childList:true,subtree:true});
+  setInterval(mpTick,60000);setTimeout(mpTick,20000);setTimeout(phoneUpdCheck,8000);
+  let seen=null;try{seen=localStorage.getItem('tt-tour')}catch(e){seen='1'}
+  if(!seen&&!(TT&&TT.bg)&&!/[?&]bg=1/.test(location.search)&&!document.hidden)setTimeout(()=>{if(!$('#ttModal'))tourStart()},3500)}
+initV28();
+
 load();
 if(document.fonts)document.fonts.ready.then(draw);
 </script>

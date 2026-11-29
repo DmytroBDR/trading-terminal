@@ -1,6 +1,6 @@
 {
- "version": "2.7",
+ "version": "2.8",
  "url": "https://raw.githubusercontent.com/DmytroBDR/trading-terminal/main/TradingTerminal-Setup.exe",
- "sha256": "ef0844ca55bd073cd060086927a1f9a6a33bada31ae36a5cca54281ebf40b6d2",
- "notes": "Під кожною монетою — ризики: рух свічки, максимальні ривки, розмах за добу, ліквідність, обіг і спред."
+ "sha256": "40244ca41e97fd825c45fbe8fac6cf037ff4b0035fc52d0e935b0718d82ad78e",
+ "notes": "Ранковий план, розумні фільтри сигналів, статистика сигналів, Excel з графіками, кілька акаунтів Bybit, довідка й екскурсія. Тепер оновлення встановлюються автоматично."
 }
