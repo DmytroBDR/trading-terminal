@@ -6,7 +6,7 @@
 
 ## Завантажити
 
-**[⬇ Завантажити установник (TradingTerminal-Setup.exe)](https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal-Setup.exe)** — версія 2.8
+**[⬇ Завантажити установник (TradingTerminal-Setup.exe)](https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal-Setup.exe)** — версія 2.8.1
 
 **[📱 Android-застосунок (TradingTerminal.apk)](https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal.apk)** — відкрийте посилання на телефоні, дозвольте встановлення з цього джерела.
 

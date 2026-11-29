@@ -3124,7 +3124,7 @@ function riskCalc(id,ivk,C){const n=C.length,iv=IVS.find(v=>v.k===ivk);if(!iv||n
 function riskLevel(id,s){const r=rkPick(id);if(!r)return null;const iv=IVS.find(v=>v.k===r.tf)||{s:3600},a1h=r.atrp*Math.sqrt(3600/iv.s)*100;
   let lv=a1h<0.6?0:a1h<1.2?1:a1h<2.5?2:3;const big=Math.max(r.up,-r.dn)*100;if(iv.s<=3600&&big>=10)lv++;
   if(s.to!=null){if(s.to<1e6)lv+=2;else if(s.to<5e6)lv++}if(s.spr!=null&&s.spr>0.001)lv++;return Math.min(3,lv)}
-function riskHtml(id,s){const r=rkPick(id);if(!r&&s.to==null)return'';const lv=riskLevel(id,s),L=['низький','середній','високий','дуже високий'],C=['up','accent','warn','down'];
+function riskHtml(id,s){const r=rkPick(id);if(!r&&s.to==null)return'';const lv=riskLevel(id,s),L=['мінімальний','середній','високий','максимально високий'],C=['up','accent','warn','down'];
   const tl=r?(IVS.find(v=>v.k===r.tf)||{}).l:'';const P=v=>fmt(Math.abs(v)*100,v&&Math.abs(v)<0.01?2:1)+'%';
   const liq=s.to==null?'':s.to>=5e8?'висока':s.to>=5e7?'добра':s.to>=5e6?'середня':s.to>=1e6?'низька':'дуже низька';
   return`<div class="rkc" title="Ризики за останні ${r?r.bars:'—'} свічок ${tl}: типовий розмах свічки (ATR), найбільший ривок угору й униз за одну свічку, діапазон за 24 год, обіг і спред Bybit.">
@@ -3217,7 +3217,7 @@ async function htfLoad(id){const k=HTF[state.iv];if(!k)return null;const key=id+
   try{const C=await withTimeout(fetchCandles(symFor(id),k,true,true),20000);const d=htfTrend(C.slice(0,-1));HTFC[key]={d,t:Date.now()};return d}catch(e){return null}}
 function sfCheck(id,dir,htf=htfFor(id)){const why=[];if(!SF.on||!dir)return{ok:true,why};
   if(SF.tf2&&HTF[state.iv]&&htf!=null&&htf!==dir){const tl=(IVS.find(v=>v.k===HTF[state.iv])||{}).l||HTF[state.iv];why.push(htf===0?`на старшому таймфреймі (${tl}) немає тренду`:`старший таймфрейм (${tl}) показує ${htf>0?'ріст':'падіння'}`)}
-  if(SF.risk){let lv=null;try{lv=riskLevel(id,state.scan[id]||{})}catch(e){}if(lv!=null&&lv>=2)why.push(`ризик монети ${lv>=3?'дуже високий':'високий'}`)}
+  if(SF.risk){let lv=null;try{lv=riskLevel(id,state.scan[id]||{})}catch(e){}if(lv!=null&&lv>=2)why.push(`ризик монети ${lv>=3?'максимально високий':'високий'}`)}
   if(SF.macro){const m=macroNear();if(m)why.push(`поруч ${m.k==='fomc'?'рішення ФРС (FOMC)':'інфляція США (CPI)'} о ${new Date(m.t).toLocaleTimeString('uk-UA',{...TZO(),hour:'2-digit',minute:'2-digit'})}`)}
   return{ok:!why.length,why}}
 function sigNotifyOk(id,dir,htf){if(!dir)return true;const r=sfCheck(id,dir,htf===undefined?htfFor(id):htf);return r.ok}
@@ -3267,7 +3267,7 @@ function initSig(){const jr=$('#jrForm')?$('#jrForm').closest('section'):null;if
    <div class="sf-box"><span class="lbl">Розумні фільтри сигналів</span>
     <label class="chk"><input type="checkbox" id="sfOn"> Увімкнути фільтри (сповіщення лише про сигнали, що пройшли)</label>
     <label class="chk"><input type="checkbox" id="sfTf2"> Згода двох таймфреймів: старший таймфрейм має показувати той самий напрям</label>
-    <label class="chk"><input type="checkbox" id="sfRisk"> Лише монети з низьким або середнім ризиком</label>
+    <label class="chk"><input type="checkbox" id="sfRisk"> Лише монети з мінімальним або середнім ризиком</label>
     <label class="chk"><input type="checkbox" id="sfMacro"> Не біля FOMC / CPI: за <input class="tinput" id="sfH" type="number" min="0.5" max="12" step="0.5" style="width:62px"> год до і після</label></div>
    <div id="sigOut"></div>
    <p class="note">Як оцінюється: від ціни сигналу ціль — 2 типові свічки (ATR) у бік угоди, стоп — 1 свічка проти. Що трапилось першим за 24 год, те й результат; якщо нічого — дивимось, у плюсі чи в мінусі ціна через добу. Це перевірка підказок, а не реальних угод.</p>`;
@@ -3280,7 +3280,7 @@ function initSig(){const jr=$('#jrForm')?$('#jrForm').closest('section'):null;if
 
 /* фільтр на картках монет, у сигналі та компактний ризик для телефона */
 {const _rh=riskHtml;riskHtml=function(id,s){let h='';try{h=_rh(id,s)}catch(e){}
-  try{const r=rkPick(id),lv=riskLevel(id,s);if(r||s.to!=null){const L=['низький','середній','високий','дуже високий'],C=['up','accent','warn','down'];
+  try{const r=rkPick(id),lv=riskLevel(id,s);if(r||s.to!=null){const L=['мінімальний','середній','високий','максимально високий'],C=['up','accent','warn','down'];
       const bits=[r?'±'+fmt(r.atrp*100,r.atrp<0.01?2:1)+'%':'',s.rng!=null?'↕'+fmt(s.rng*100,1)+'%':'',s.to!=null?'обіг '+(s.to>=1e9?fmt(s.to/1e9,1)+' млрд':s.to>=1e6?fmt(s.to/1e6,1)+' млн':fmt(s.to/1e3,0)+' тис')+' $':''].filter(Boolean).join(' · ');
       h+=`<span class="rkc-m" title="Ризик: ${lv!=null?L[lv]:'—'}. Рух свічки, розмах за 24 год, обіг."><i style="background:var(--${lv!=null?C[lv]:'muted'})"></i>${lv!=null?L[lv]:'ризик'}${bits?' · '+bits:''}</span>`}}catch(e){}
   try{if(SF.on&&s.dir){const f=sfCheck(id,s.dir);if(!f.ok)h+=`<div class="sf-chip" title="${esc(f.why.join('; '))}">🛡 фільтр: ${esc(f.why[0])}</div>`}}catch(e){}return h}}
@@ -3449,7 +3449,7 @@ async function initPos(){if(TT){const s=$('#posSave');if(s&&!$('#posName')){cons
 async function phoneUpdCheck(){if(TT||!window.__NATIVE_APP__||!/Android/i.test(navigator.userAgent))return;try{const r=await fetch('https://raw.githubusercontent.com/DmytroBDR/trading-terminal/main/update.json?t='+Date.now());const u=await r.json();
   const cur=APP_VER;const nw=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
   if(u&&u.version&&nw(u.version,cur)){const bn=$('#updBanner');if(bn){bn.hidden=false;bn.innerHTML=`Доступна версія ${esc(u.version)} для телефона. <a class="btn primary" href="https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal.apk" target="_blank" rel="noopener">Завантажити оновлення</a>`}}}catch(e){}}
-var APP_VER='2.8';
+var APP_VER='2.8.1';
 
 /* ================= ЗАПУСК ================= */
 function initV28(){

@@ -1,6 +1,6 @@
 {
- "version": "2.8",
+ "version": "2.8.1",
  "url": "https://raw.githubusercontent.com/DmytroBDR/trading-terminal/main/TradingTerminal-Setup.exe",
- "sha256": "40244ca41e97fd825c45fbe8fac6cf037ff4b0035fc52d0e935b0718d82ad78e",
- "notes": "Ранковий план, розумні фільтри сигналів, статистика сигналів, Excel з графіками, кілька акаунтів Bybit, довідка й екскурсія. Тепер оновлення встановлюються автоматично."
+ "sha256": "133cce0657837cf2404f60691ffa03a74832e3efd029317cf3da8e66405b2655",
+ "notes": "Нові назви рівнів ризику: мінімальний, середній, високий, максимально високий."
 }
