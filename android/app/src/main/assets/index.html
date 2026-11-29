@@ -392,6 +392,9 @@ body.dense2{font-size:12px}body.dense2 .panel{padding:8px 9px}body.dense2 .wrap{
 .ev-row{display:grid;grid-template-columns:auto 150px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.ev-row.soon b{color:var(--warn)}.ev-row small{color:var(--muted)}.ev-t a{color:inherit}
 @media (max-width:760px){.ev-row{grid-template-columns:auto 1fr}.ev-t{grid-column:1/-1}}
 #vcBtn[aria-pressed="true"]{background:var(--down);color:#fff;border-color:var(--down)}.ws-form{display:inline-flex;gap:6px;align-items:center}.ws-form[hidden]{display:none}#wsSel{max-width:220px}
+.rkc{display:grid;gap:3px;border-top:1px dashed var(--line);padding-top:5px;margin-top:1px}.rkc-l{font:600 11px var(--f-body);letter-spacing:.02em}
+.rkc-g{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}.rkc-g span{display:flex;justify-content:space-between;gap:4px;font-size:10.5px;color:var(--muted);min-width:0}.rkc-g b{font:500 10.5px var(--f-mono);color:var(--ink);white-space:nowrap}.rkc-g i{font-style:normal}
+body.dense2 .rkc-g{display:none}
 </style>
 
 <div class="owner" aria-label="Власник">© Власність Дмитра Богатька</div>
@@ -1140,6 +1143,7 @@ function renderWatchNow(){wlLast=Date.now();const box=$('#wl');const all=wlKeys(
       <div class="row"><span class="sym">${keyLabel(id)}</span><span class="chip ${cls}">${word}</span></div>
       <div class="row"><span class="cpx">${s.px!=null?fp(s.px):'—'}</span><span class="mono readout ${s.chg>=0?'pos':'neg'}">${s.chg!=null?pct(s.chg,2):''}</span></div>
       <div class="row"><span class="mono cpct ${s.score>0.05?'pos':s.score<-0.05?'neg':''}">${s.score!=null?(s.score>0.05?'▲ ':s.score<-0.05?'▼ ':'')+fmt(Math.abs(s.score)*100,0)+'%':''}</span><div class="meter" style="flex:1" title="Сила сигналу">${s.score!=null?`<span style="width:${Math.min(100,Math.abs(s.score)*100)}%;background:var(--${s.score>=0?'up':'down'})"></span>`:''}</div><button class="rm" data-rm="${id}" aria-label="Прибрати ${keyLabel(id)}">×</button></div>
+      ${riskHtml(id,s)}
       <span class="cmeta${s.err&&!has?' bad':''}">${esc(meta)}</span>
     </div>`}).join('')||'<div class="muted">Список порожній. Додайте першу монету.</div>';
   const tot=watchKeys().length,done=watchKeys().filter(k=>state.scan[k]&&state.scan[k].dir!=null&&!state.scan[k].loading).length;$('#scanInfo').textContent=state.scanning?`Оновлюю список · ${done} з ${tot}`:state.lastScan?`${state.src==='binance'?'Binance · спот · '+curIv().l:state.src==='cdc'?'Crypto.com · '+curIv().l:state.src==='cg'?'CoinGecko · крок '+CGD[state.iv][1]:'Bybit · '+curIv().l+' · '+(state.cat==='linear'?"ф'ючерси":'спот')} · оновлено о ${state.lastScan.toLocaleTimeString('uk-UA')}`:'';
@@ -1928,7 +1932,7 @@ state.wlTickAt=0;
 setInterval(async()=>{if(document.hidden||state.wlTicking||WATCH.length<2)return;if(window.WS&&WS.ok&&WATCH.length<=300)return;const every=window.__NATIVE_APP__?10000:60000;if(Date.now()-state.wlTickAt<every)return;
   if(!window.__NATIVE_APP__&&mk.t&&Date.now()-mk.t<every)return;state.wlTicking=true;
   try{const j=extractJson(await browse(`https://api.bybit.com/v5/market/tickers?category=${state.cat}`,3000000));const L=j&&j.retCode===0&&j.result&&j.result.list||[];const W=new Set(WATCH);
-    L.forEach(t=>{if(W.has(t.symbol)&&+t.lastPrice>0){const sc=state.scan[t.symbol]||(state.scan[t.symbol]={});sc.px=+t.lastPrice;sc.chg=+t.price24hPcnt;if(!sc.loading)sc.t=Date.now()}});if(L.length)renderWatch()}
+    L.forEach(t=>{if(W.has(t.symbol)&&+t.lastPrice>0){const sc=state.scan[t.symbol]||(state.scan[t.symbol]={});sc.px=+t.lastPrice;sc.chg=+t.price24hPcnt;liqFrom(sc,t);if(!sc.loading)sc.t=Date.now()}});if(L.length)renderWatch()}
   catch(e){}finally{state.wlTickAt=Date.now();state.wlTicking=false}},2000);
 (function(){const q=$('#wlQ'),so=$('#wlSort'),cl=$('#wlClear'),mo=$('#wlMore');let t=null;
   q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{state.wlShow=120;renderWatchNow()},200)});
@@ -2068,7 +2072,7 @@ function wsConnect(){if(!DIRECT||typeof WebSocket==='undefined')return;try{if(WS
 function wsRetry(){WS.retry++;setTimeout(()=>{if(!WS.ok)wsConnect()},Math.min(30000,1000*2**Math.min(5,WS.retry)))}
 function wsTicker(m){const d=m.data,s=d.symbol;if(!s)return;const o=WS.tk[s]=m.type==='snapshot'?Object.assign({},d):Object.assign(WS.tk[s]||{},d);
   const px=+o.lastPrice,ch=+o.price24hPcnt;if(!(px>0))return;
-  if(WATCH.includes(s)){const sc=state.scan[s]||(state.scan[s]={});sc.px=px;if(isFinite(ch))sc.chg=ch;if(!sc.loading)sc.t=Date.now();renderWatch()}
+  if(WATCH.includes(s)){const sc=state.scan[s]||(state.scan[s]={});liqFrom(sc,o);sc.px=px;if(isFinite(ch))sc.chg=ch;if(!sc.loading)sc.t=Date.now();renderWatch()}
   if(s===state.sym&&d.lastPrice!=null)wsPrice(px,ch)}
 function wsPrice(px,ch){const C=state.candles;if(!C.length||state.loadedKey!==state.sym+state.iv)return;const L=C[C.length-1],prev=L.c;
   L.c=px;L.h=Math.max(L.h,px);L.l=Math.min(L.l,px);if(isFinite(ch))C.cg24=ch;WS.lastTick=Date.now();state.tickAt=Date.now();
@@ -3077,6 +3081,25 @@ function initSync(){const bn=document.createElement('div');bn.id='syncBanner';bn
 
 initTC();initShots();initCmp();initSeas();initEvents();initVoice();initNight();initWorkspaces();initSync();
 
+/* ---------- ризики монети: різкі рухи й ліквідність ---------- */
+var RK=lsGet('tt-rk2',{});
+function rkPick(id){const o=(RK||{})[id];if(!o)return null;return o[state.iv]||o['15m']||o['1h']||Object.values(o).sort((a,b)=>b.t-a.t)[0]||null}
+function liqFrom(sc,t){const h=+t.highPrice24h,l=+t.lowPrice24h,to=+t.turnover24h,b=+t.bid1Price,a=+t.ask1Price;if(h>0&&l>0)sc.rng=h/l-1;if(to>0)sc.to=to;if(b>0&&a>0&&a>=b)sc.spr=(a-b)/((a+b)/2)}
+function riskCalc(id,ivk,C){const n=C.length,iv=IVS.find(v=>v.k===ivk);if(!iv||n<30)return;const A=atrSeries(C),last=A[n-1]||A[n-2];if(!last)return;
+  let up=0,dn=0,upT=0,dnT=0;for(let i=Math.max(1,n-300);i<n;i++){const r=C[i].c/C[i-1].c-1;if(r>up){up=r;upT=C[i].t}if(r<dn){dn=r;dnT=C[i].t}}
+  let wk=0;for(let i=Math.max(1,n-300);i<n;i++){const r=(C[i].h-C[i].l)/C[i].o;if(r>wk)wk=r}
+  (RK[id]=RK[id]||{})[ivk]={tf:ivk,atrp:last/C[n-1].c,up,dn,upT,dnT,wick:wk,bars:Math.min(299,n-1),t:Date.now()};clearTimeout(riskCalc.sv);riskCalc.sv=setTimeout(()=>lsSet('tt-rk2',RK),3000)}
+{const _fc=fetchCandles;fetchCandles=async function(sym,ivk,...r){const C=await _fc(sym,ivk,...r);try{if(sym&&sym.id&&C&&C.length>30)riskCalc(sym.id,ivk,C)}catch(e){}return C}}
+function riskLevel(id,s){const r=rkPick(id);if(!r)return null;const iv=IVS.find(v=>v.k===r.tf)||{s:3600},a1h=r.atrp*Math.sqrt(3600/iv.s)*100;
+  let lv=a1h<0.6?0:a1h<1.2?1:a1h<2.5?2:3;const big=Math.max(r.up,-r.dn)*100;if(iv.s<=3600&&big>=10)lv++;
+  if(s.to!=null){if(s.to<1e6)lv+=2;else if(s.to<5e6)lv++}if(s.spr!=null&&s.spr>0.001)lv++;return Math.min(3,lv)}
+function riskHtml(id,s){const r=rkPick(id);if(!r&&s.to==null)return'';const lv=riskLevel(id,s),L=['низький','середній','високий','дуже високий'],C=['up','accent','warn','down'];
+  const tl=r?(IVS.find(v=>v.k===r.tf)||{}).l:'';const P=v=>fmt(Math.abs(v)*100,v&&Math.abs(v)<0.01?2:1)+'%';
+  const liq=s.to==null?'':s.to>=5e8?'висока':s.to>=5e7?'добра':s.to>=5e6?'середня':s.to>=1e6?'низька':'дуже низька';
+  return`<div class="rkc" title="Ризики за останні ${r?r.bars:'—'} свічок ${tl}: типовий розмах свічки (ATR), найбільший ривок угору й униз за одну свічку, діапазон за 24 год, обіг і спред Bybit.">
+    ${lv!=null?`<span class="rkc-l" style="color:var(--${C[lv]})">⚠ Ризик: ${L[lv]}</span>`:''}
+    <div class="rkc-g">${r?`<span>Рух свічки ${tl}<b>±${P(r.atrp)}</b></span><span>Макс. ривок<b><i class="pos">+${P(r.up)}</i> / <i class="neg">−${P(r.dn)}</i></b></span>`:''}
+    ${s.rng!=null?`<span>Розмах за 24 год<b>${P(s.rng)}</b></span>`:''}${s.to!=null?`<span>Ліквідність<b class="${s.to<5e6?'neg':''}">${liq}</b></span><span>Обіг 24 год<b>${usd(s.to)}</b></span>`:''}${s.spr!=null?`<span>Спред<b class="${s.spr>0.001?'neg':''}">${fmt(s.spr*100,s.spr<0.0001?3:2)}%</b></span>`:''}</div></div>`}
 load();
 if(document.fonts)document.fonts.ready.then(draw);
 </script>
