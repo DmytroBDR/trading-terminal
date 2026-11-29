@@ -1,6 +1,6 @@
 {
- "version": "2.4",
+ "version": "2.5",
  "url": "https://raw.githubusercontent.com/DmytroBDR/trading-terminal/main/TradingTerminal-Setup.exe",
- "sha256": "ecc918691d79770d0b8c782141f899206e6150d53c1bb58ab108e5fb3dc33b0e",
- "notes": "Підлаштування під ультраширокі монітори 34\", кнопка «Кілька графіків» угорі, сітки до 12 графіків."
+ "sha256": "c78ff588d16108ea9fbec15b835ea4fd3cba3bb0ad71508e6112052eb80dcca0",
+ "notes": "Набори графіків, синхронізація й спільне перехрестя, гарячі клавіші, профіль ризику, карта кореляцій, компактний вигляд, резервна копія в GitHub."
 }
