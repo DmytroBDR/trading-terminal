@@ -6,7 +6,7 @@
 
 ## Завантажити
 
-**[⬇ Завантажити установник (TradingTerminal-Setup.exe)](https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal-Setup.exe)** — версія 2.1
+**[⬇ Завантажити установник (TradingTerminal-Setup.exe)](https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal-Setup.exe)** — версія 2.2
 
 1. Двічі клацніть завантажений файл — відкриється майстер встановлення.
 2. Якщо Windows покаже «Windows захистила ваш комп'ютер», натисніть «Докладніше» → «Усе одно запустити».
