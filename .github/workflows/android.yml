@@ -13,23 +13,37 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Build APK
         working-directory: android
+        shell: bash
         run: |
+          set -o pipefail
+          echo "ANDROID_HOME=$ANDROID_HOME" | tee ../build.log
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon --stacktrace assembleDebug 2>&1 | tee -a ../build.log
       - name: Publish APK to the repository
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk TradingTerminal.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q --cached build.log 2>/dev/null || true
+          rm -f build.log
           git add TradingTerminal.apk
           git commit -m "Android APK, збірка ${GITHUB_RUN_NUMBER}" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Save build log on failure
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tail -n 200 build.log > android-build-error.log 2>/dev/null || echo "no log" > android-build-error.log
+          git add android-build-error.log
+          git commit -m "Журнал помилки збірки Android ${GITHUB_RUN_NUMBER}" || exit 0
           git pull --rebase origin main
           git push origin HEAD:main
