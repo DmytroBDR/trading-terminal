@@ -6,7 +6,9 @@
 
 ## Завантажити
 
-**[⬇ Завантажити установник (TradingTerminal-Setup.exe)](https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal-Setup.exe)** — версія 2.5
+**[⬇ Завантажити установник (TradingTerminal-Setup.exe)](https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal-Setup.exe)** — версія 2.6
+
+**[📱 Android-застосунок (TradingTerminal.apk)](https://github.com/DmytroBDR/trading-terminal/raw/main/TradingTerminal.apk)** — відкрийте посилання на телефоні, дозвольте встановлення з цього джерела.
 
 1. Двічі клацніть завантажений файл — відкриється майстер встановлення.
 2. Якщо Windows покаже «Windows захистила ваш комп'ютер», натисніть «Докладніше» → «Усе одно запустити».

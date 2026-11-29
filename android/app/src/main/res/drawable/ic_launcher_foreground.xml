@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- свічки -->
+    <path android:fillColor="#3DCB8B" android:pathData="M39,36h2v40h-2z M35,46h10v20h-10z" />
+    <path android:fillColor="#FF6E61" android:pathData="M53,30h2v38h-2z M49,38h10v18h-10z" />
+    <path android:fillColor="#3DCB8B" android:pathData="M67,32h2v34h-2z M63,40h10v14h-10z" />
+    <!-- лінія тренду -->
+    <path android:strokeColor="#8E9CFF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M32,74 L46,62 L58,66 L76,48" />
+</vector>
